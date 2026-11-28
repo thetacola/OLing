@@ -96,6 +96,7 @@ public class UnitTests {
 			PhonoColumn column = table.getColumn(cell.getIndex());
 			Phoneme p = cell.getPhonemes().get(0);
 			
+			log.debug("Loading all features manually...");
 			features.putAll(ps.getFeatures());
 			features.putAll(table.getFeatures());
 			features.putAll(column.getFeatures());
@@ -110,6 +111,7 @@ public class UnitTests {
 			//features.addAll(table.getFeatures().values());
 			//features.addAll(ps.getFeatures().values());
 			
+			log.debug("Loading all phoneme reported features...");
 			HashMap<String, Feature> phonemeFeatures = new HashMap<>(p.getFeatures());
 			//ArrayList<Feature> phonemeFeatures = new ArrayList<Feature>(p.getFeatures().values());
 			

@@ -22,8 +22,8 @@
 (defn get-possible-forms
 	[phonemes-java pos-features-java neg-features-java]
 	(let [phonemes-map (into {} (map (fn [[k v]] [k (seq v)]) phonemes-java))
-		pos-features-list (seq pos-features-java)
-		neg-features-list (seq neg-features-java)]
+		pos-features-list (or (seq pos-features-java) ())
+		neg-features-list (or (seq neg-features-java) ())]
 		(l/run* [q]
 			(l/fresh [phoneme-name phoneme-features]
 				(l/membero [phoneme-name phoneme-features] (seq phonemes-map))

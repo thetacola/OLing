@@ -1,6 +1,7 @@
 package net.oijon.oling.datatypes.phonology.surface;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -57,7 +58,8 @@ public class Sound {
 		
 		IFn findMatches = Clojure.var("net.oijon.oling.clojure.InferSurface", "get-possible-forms");
 		@SuppressWarnings("unchecked")
-		List<String> matches = (List<String>) findMatches.invoke();
+		List<String> matches = (List<String>) findMatches.invoke(sounds, posFeatures, negFeatures);
+		log.debug("Found " + matches.size() + " possibilities for feature set " + Arrays.asList(setFeatures));
 		
 		for (String key : matches) {
 			possibilities.add(new Sound(key, phono));

@@ -1,4 +1,4 @@
-(ns net.oijon.oling
+(ns net.oijon.oling.clojure.InferSurface
 	(:refer-clojure :exclude [==])
 	(:require [clojure.core.logic :as l])
 )
@@ -29,7 +29,7 @@
 				(l/membero [phoneme-name phoneme-features] (seq phonemes-map))
 				(subseto pos-features-list phoneme-features)
 				(disjointo neg-features-list phoneme-features)
-				(l/== q [phoneme-name])
+				(l/== q phoneme-name)
 			)
 		)
 	)

@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -20,7 +21,9 @@ import net.oijon.oling.datatypes.language.LanguageProperties;
 import net.oijon.oling.datatypes.language.LanguageProperty;
 import net.oijon.oling.datatypes.phonology.*;
 import net.oijon.oling.datatypes.phonology.feature.Feature;
+import net.oijon.oling.datatypes.phonology.feature.FeatureLevel;
 import net.oijon.oling.datatypes.phonology.feature.sonorancy.SonorancyTree;
+import net.oijon.oling.datatypes.phonology.surface.Sound;
 import net.oijon.oling.datatypes.phonology.surface.Syllable;
 import net.oijon.oling.datatypes.phonology.surface.SyllableString;
 import net.oijon.oling.datatypes.phonology.table.Phoneme;
@@ -96,6 +99,7 @@ public class UnitTests {
 			PhonoColumn column = table.getColumn(cell.getIndex());
 			Phoneme p = cell.getPhonemes().get(0);
 			
+			log.debug("Loading all features manually...");
 			features.putAll(ps.getFeatures());
 			features.putAll(table.getFeatures());
 			features.putAll(column.getFeatures());
@@ -110,6 +114,7 @@ public class UnitTests {
 			//features.addAll(table.getFeatures().values());
 			//features.addAll(ps.getFeatures().values());
 			
+			log.debug("Loading all phoneme reported features...");
 			HashMap<String, Feature> phonemeFeatures = new HashMap<>(p.getFeatures());
 			//ArrayList<Feature> phonemeFeatures = new ArrayList<Feature>(p.getFeatures().values());
 			
@@ -402,5 +407,53 @@ public class UnitTests {
 			fail();
 		}
 		log.info("Syllabification successfully verified!");
+	}
+	
+	@Test
+	void testInferredSounds() {
+		log.info("Testing sound inference via features...");
+		
+		try {
+			File f = Paths.get(UnitTests.class.getClassLoader().getResource("testish.xml").toURI()).toFile();
+			Language l = Language.parse(f);
+			
+			Feature[] wantedFeatures = {
+				new Feature("nasal", true, FeatureLevel.OTHER)
+			};
+			
+			ArrayList<Sound> soundsInferred = Sound.generatePossibleSounds(l.getPhono(), wantedFeatures);
+			ArrayList<String> stringsInferred = new ArrayList<>();
+			for (Sound s : soundsInferred) {
+				stringsInferred.add(s.toString());
+			}
+			assertTrue(stringsInferred.contains("n"));
+			assertTrue(stringsInferred.contains("ɱ̚"));
+			assertTrue(stringsInferred.contains("ŋ")); 
+			assertTrue(stringsInferred.contains("m"));
+			assertTrue(stringsInferred.contains("ɱ"));
+			
+			Feature[] wantedFeaturesTwo = {
+					new Feature("voice", false, FeatureLevel.OTHER),
+					new Feature("sibilant", true, FeatureLevel.OTHER)
+				};
+			
+			soundsInferred = Sound.generatePossibleSounds(l.getPhono(), wantedFeaturesTwo);
+			stringsInferred.clear();
+			for (Sound s : soundsInferred) {
+				stringsInferred.add(s.toString());
+			}
+			assertTrue(stringsInferred.contains("s"));
+			assertTrue(stringsInferred.contains("ʃ"));
+			assertTrue(!stringsInferred.contains("z")); 
+			assertTrue(!stringsInferred.contains("ʒ"));
+			assertTrue(!stringsInferred.contains("θ"));
+			
+		} catch (URISyntaxException | ParserConfigurationException | IOException | SAXException | InvalidXMLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+			fail();
+		}
+		
+		log.info("Sound inference via features successfully verified!");
 	}
 }

@@ -1,10 +1,15 @@
 package net.oijon.oling.datatypes.phonology.surface;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import clojure.java.api.Clojure;
+import clojure.lang.IFn;
 import net.oijon.oling.datatypes.phonology.Phonology;
 import net.oijon.oling.datatypes.phonology.feature.Diacritic;
 import net.oijon.oling.datatypes.phonology.feature.Feature;
@@ -22,6 +27,49 @@ public class Sound {
 	private final HashMap<String, Diacritic> diacritics = new HashMap<>();
 	private final HashMap<String, Feature> features = new HashMap<>();
 	private final Phonology linkedPhono;
+	
+	// TODO: add ability to generate sounds from the system, adding diacritics as needed
+	
+	public static ArrayList<Sound> generatePossibleSounds(Phonology phono, Feature[] setFeatures) {
+		ArrayList<Sound> possibilities = new ArrayList<Sound>();
+		
+		IFn require = Clojure.var("clojure.core", "require");
+		require.invoke(Clojure.read("net.oijon.oling.clojure.InferSurface"));
+				
+		HashMap<String, List<String>> sounds = new HashMap<>();
+		for (String key : phono.getList()) {
+			Sound s = new Sound(key, phono);
+			ArrayList<String> posFeatures = new ArrayList<>();
+			for (String fName : s.getFeatures().keySet()) {
+				if (s.getFeatures().get(fName).getValue()) {
+					posFeatures.add(fName);
+				}
+			}
+			sounds.put(key, posFeatures);
+		}
+		
+		ArrayList<String> posFeatures = new ArrayList<>();
+		ArrayList<String> negFeatures = new ArrayList<>();
+		for (Feature f : setFeatures) {
+			if (f.getValue()) {
+				posFeatures.add(f.getName());
+			} else {
+				negFeatures.add(f.getName());
+			}
+		}
+		
+		IFn findMatches = Clojure.var("net.oijon.oling.clojure.InferSurface", "get-possible-forms");
+		@SuppressWarnings("unchecked")
+		List<String> matches = (List<String>) findMatches.invoke(sounds, posFeatures, negFeatures);
+		log.debug("Found " + matches.size() + " possibilities for feature set " + Arrays.asList(setFeatures));
+		
+		for (String key : matches) {
+			possibilities.add(new Sound(key, phono));
+		}
+		
+		
+		return possibilities;
+	}
 	
 	/**
 	 * Creates a sound from a character, checking if it's in the phonology linked.

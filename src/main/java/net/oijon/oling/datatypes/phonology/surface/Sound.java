@@ -28,6 +28,8 @@ public class Sound {
 	private final HashMap<String, Feature> features = new HashMap<>();
 	private final Phonology linkedPhono;
 	
+	// TODO: add ability to generate sounds from the system, adding diacritics as needed
+	
 	public static ArrayList<Sound> generatePossibleSounds(Phonology phono, Feature[] setFeatures) {
 		ArrayList<Sound> possibilities = new ArrayList<Sound>();
 		

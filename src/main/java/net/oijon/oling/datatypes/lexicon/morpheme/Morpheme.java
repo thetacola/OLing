@@ -9,8 +9,8 @@ import org.w3c.dom.Element;
 import net.oijon.oling.datatypes.InvalidXMLException;
 import net.oijon.oling.datatypes.XMLDatatype;
 import net.oijon.oling.datatypes.phonology.Phonology;
-import net.oijon.oling.datatypes.phonology.surface.Sound;
-import net.oijon.oling.datatypes.phonology.surface.SyllableString;
+import net.oijon.oling.datatypes.phonology.surface.sound.Sound;
+import net.oijon.oling.datatypes.phonology.surface.syllable.SyllableString;
 
 /**
  * The atomic base of words. These base units cannot be broken into children. For those that can,

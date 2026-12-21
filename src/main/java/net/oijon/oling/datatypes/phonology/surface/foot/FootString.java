@@ -1,20 +1,16 @@
-package net.oijon.oling.datatypes.phonology.surface;
+package net.oijon.oling.datatypes.phonology.surface.foot;
 
 import java.util.Arrays;
 
 public class FootString {
 	private final Foot[] feet;
-	private final Syllable leftOver;
-	private final boolean isLeftOverLeft;
 	private final FootAlignment fa;
 	private final FootBinarity fb;
 	
 	public FootString() {
 		feet = new Foot[0];
-		leftOver = null;
 		fa = FootAlignment.LEFT;
 		fb = FootBinarity.BINARY;
-		this.isLeftOverLeft = true;
 	}
 	
 	public FootString(Foot[] feet) {
@@ -36,20 +32,14 @@ public class FootString {
 		// if neither of the two options in the if block, assumes left alignment and binary syllables
 		// note that this is somewhat arbitrary, this is just done so there's *something*
 		this.feet = Arrays.copyOf(feet, feet.length);
-		this.leftOver = null;
-		this.isLeftOverLeft = true;
 		this.fb = foundBinarity;
 		this.fa = foundAlignment;
 	}
 	
-	public FootString(Foot[] feet, FootAlignment fa, FootBinarity fb) {
+	public FootString(Foot[] feet, FootAlignment fa, FootBinarity fb, boolean isMoraSensitive) {
 		this.fa = fa;
 		this.fb = fb;
-		Boolean isLeftOverLeft = false;
-		Syllable retSyll = new Syllable();
-		this.feet = align(feet, null, fa, fb, retSyll, isLeftOverLeft);
-		this.leftOver = retSyll;
-		this.isLeftOverLeft = isLeftOverLeft;
+		this.feet = align(feet, fa, fb, isMoraSensitive);
 	}
 	
 	
@@ -67,23 +57,8 @@ public class FootString {
 	 * @param isReturnSyllLeft
 	 * @return
 	 */
-	private Foot[] align(Foot[] feet, Syllable leftOver, FootAlignment fa, FootBinarity fb, Syllable returnSyll,
-			Boolean isReturnSyllLeft) {
-		int numSylls = 0;
-		if (leftOver != null) {
-			numSylls++;
-		}
-		for (int i = 0; i < feet.length; i++) {
-			if (feet[i].getLeft() != null) {
-				numSylls++;
-			}
-			if (feet[i].getRight() != null) {
-				numSylls++;
-			}
-		}
-		
-		
-		
+	private Foot[] align(Foot[] feet, FootAlignment fa, FootBinarity fb,
+			boolean isMoraSensitive) {
 		Foot[] newFeet = new Foot[feet.length];
 		
 		return newFeet;

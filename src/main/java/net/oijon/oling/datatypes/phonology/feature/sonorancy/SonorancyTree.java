@@ -14,7 +14,7 @@ import org.w3c.dom.NodeList;
 
 import net.oijon.oling.datatypes.InvalidXMLException;
 import net.oijon.oling.datatypes.phonology.feature.Feature;
-import net.oijon.oling.datatypes.phonology.surface.Sound;
+import net.oijon.oling.datatypes.phonology.surface.sound.Sound;
 import net.oijon.oling.datatypes.phonology.table.Phoneme;
 
 public class SonorancyTree{

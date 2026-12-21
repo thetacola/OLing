@@ -1,10 +1,12 @@
-package net.oijon.oling.datatypes.phonology.surface;
+package net.oijon.oling.datatypes.phonology.surface.syllable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 
 import net.oijon.oling.datatypes.phonology.Phonology;
 import net.oijon.oling.datatypes.phonology.feature.Feature;
+import net.oijon.oling.datatypes.phonology.surface.sound.Sound;
+import net.oijon.oling.datatypes.phonology.surface.sound.SoundString;
 import net.oijon.oling.datatypes.phonology.table.Phoneme;
 import net.oijon.oling.info.Info;
 import net.oijon.olog.Log;
@@ -30,6 +32,7 @@ public class SyllableString {
 	}
 	
 	public SyllableString(Phonology p, String str) {
+		// TODO: support stress diacritic markers
 		ArrayList<Syllable> sylls = new ArrayList<>();
 		SoundString sounds = new SoundString(p, str);
 		
@@ -116,7 +119,7 @@ public class SyllableString {
 					for (int j = 0; j < breakpoint; j++) {
 						currentCoda = currentCoda.concat(group.soundAt(j));
 					}
-					sylls.add(new Syllable(currentOnset, currentNucleus, currentCoda, p));
+					sylls.add(new Syllable(currentOnset, currentNucleus, currentCoda, p, Stress.UNSTRESSED));
 					currentOnset = new SoundString();
 					currentNucleus = new SoundString();
 					currentCoda = new SoundString();
@@ -139,7 +142,7 @@ public class SyllableString {
 					}
 				}
 			}
-			sylls.add(new Syllable(currentOnset, currentNucleus, currentCoda, p));
+			sylls.add(new Syllable(currentOnset, currentNucleus, currentCoda, p, Stress.UNSTRESSED));
 		}
 		this.sylls = sylls.toArray(new Syllable[0]);
 	}

@@ -1,4 +1,4 @@
-package net.oijon.oling.datatypes.phonology.surface;
+package net.oijon.oling.datatypes.phonology.surface.sound;
 
 import java.util.ArrayList;
 import java.util.HashMap;

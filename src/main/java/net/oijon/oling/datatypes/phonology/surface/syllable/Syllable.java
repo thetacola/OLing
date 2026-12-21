@@ -1,7 +1,8 @@
-package net.oijon.oling.datatypes.phonology.surface;
+package net.oijon.oling.datatypes.phonology.surface.syllable;
 
 import net.oijon.oling.datatypes.language.Language;
 import net.oijon.oling.datatypes.phonology.Phonology;
+import net.oijon.oling.datatypes.phonology.surface.sound.SoundString;
 import net.oijon.oling.info.Info;
 import net.oijon.olog.Log;
 
@@ -13,6 +14,7 @@ public class Syllable {
 	private final SoundString nucleus;
 	private final SoundString coda;
 	private final Phonology linkedPhono;
+	private final Stress stress;
 
 	// TODO: add various levels of stress
 
@@ -24,13 +26,15 @@ public class Syllable {
 		this.nucleus = new SoundString();
 		this.coda = new SoundString();
 		this.linkedPhono = Language.NULL.getPhono();
+		this.stress = Stress.UNSTRESSED;
 	}
 	
-	public Syllable(SoundString onset, SoundString nucleus, SoundString coda, Phonology p) {
+	public Syllable(SoundString onset, SoundString nucleus, SoundString coda, Phonology p, Stress stress) {
 		this.onset = onset;
 		this.nucleus = nucleus;
 		this.coda = coda;
-		linkedPhono = p;
+		this.linkedPhono = p;
+		this.stress = stress;
 	}
 	
 	public int getMoraicWeight() {
@@ -42,7 +46,7 @@ public class Syllable {
 	}
 
 	public Syllable setOnset(SoundString onset) {
-		return new Syllable(onset, this.nucleus, this.coda, this.linkedPhono);
+		return new Syllable(onset, this.nucleus, this.coda, this.linkedPhono, this.stress);
 	}
 
 	public SoundString getNucleus() {
@@ -50,7 +54,7 @@ public class Syllable {
 	}
 
 	public Syllable setNucleus(SoundString nucleus) {
-		return new Syllable(this.onset, nucleus, this.coda, this.linkedPhono);
+		return new Syllable(this.onset, nucleus, this.coda, this.linkedPhono, this.stress);
 	}
 
 	public SoundString getCoda() {
@@ -58,7 +62,15 @@ public class Syllable {
 	}
 
 	public Syllable setCoda(SoundString coda) {
-		return new Syllable(this.onset, this.nucleus, coda, this.linkedPhono);
+		return new Syllable(this.onset, this.nucleus, coda, this.linkedPhono, this.stress);
+	}
+	
+	public Stress getStress() {
+		return stress;
+	}
+	
+	public Syllable setStress(Stress stress) {
+		return new Syllable(this.onset, this.nucleus, this.coda, this.linkedPhono, stress);
 	}
 
 	@Override

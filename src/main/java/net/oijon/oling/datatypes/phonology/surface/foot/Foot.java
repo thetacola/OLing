@@ -1,4 +1,4 @@
-package net.oijon.oling.datatypes.phonology.surface;
+package net.oijon.oling.datatypes.phonology.surface.foot;
 
 import java.util.ArrayList;
 
@@ -14,6 +14,9 @@ import org.w3c.dom.NodeList;
 import net.oijon.oling.datatypes.InvalidXMLException;
 import net.oijon.oling.datatypes.XMLDatatype;
 import net.oijon.oling.datatypes.phonology.Phonology;
+import net.oijon.oling.datatypes.phonology.surface.syllable.Stress;
+import net.oijon.oling.datatypes.phonology.surface.syllable.Syllable;
+import net.oijon.oling.datatypes.phonology.surface.syllable.SyllableString;
 
 public class Foot {
 	
@@ -30,12 +33,20 @@ public class Foot {
 		this.syll2 = syll2;
 	}
 	
-	public void trochee() {
-		// TODO stress first syll, unstress second
+	public Foot trochee() {
+		if (syll2 != null) {
+			return new Foot(syll1.setStress(Stress.PRIMARY), syll2.setStress(Stress.UNSTRESSED));
+		} else {
+			return new Foot(syll1);
+		}
 	}
 	
-	public void iambic() {
-		// TODO stress second syll, unstress first
+	public Foot iambic() {
+		if (syll2 != null) {
+			return new Foot(syll1.setStress(Stress.UNSTRESSED), syll2.setStress(Stress.PRIMARY));
+		} else {
+			return new Foot(syll1);
+		}
 	}
 	
 	public Syllable getLeft() {
@@ -55,6 +66,15 @@ public class Foot {
 		return s;
 	}
 	
+	/**
+	 * Checks if the given foot is a true foot, or if the given foot is instead just a footless syllable put into a
+	 * foot when needed for a given datastructure (ex. FootString)
+	 * @return true if a real foot, false otherwise
+	 */
+	public boolean isTrueFoot() {
+		return (syll1 != null && syll1.getStress() != Stress.UNSTRESSED) || (syll2 != null);
+	}
+	
 	public static ArrayList<Foot> getFeetFromString(String string, Phonology p) {
 		ArrayList<Foot> feet = new ArrayList<>();
 		
@@ -69,7 +89,7 @@ public class Foot {
 			}
 		}
 		
-		// rights will always be smaller than lefts
+		// rights will always be smaller than/equal to lefts
 		for (int i = 0; i < rights.size(); i++) {
 			Foot foot = new Foot(lefts.get(i), rights.get(i));
 			feet.add(foot);

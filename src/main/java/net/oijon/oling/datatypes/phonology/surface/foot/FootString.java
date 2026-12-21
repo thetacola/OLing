@@ -43,22 +43,26 @@ public class FootString {
 	}
 	
 	
-	// TODO: see if it makes sense to make this static
-	/**
-	 * Takes an array of feet, and optionally a left over syllable, and aligns it to a given FootAlignment and
-	 * FootBinarity. If an alignment creates a leftover syllable, it will set returnSyll to it. It will also set
-	 * isReturnSyllLeft if that leftover syllable is meant to be at the left of the foot array. This is very useful
-	 * for things like concatenation, where there may be invalid, single mora feet in the middle that are meant to
-	 * be a leftover.
-	 * @param feet
-	 * @param fa
-	 * @param fb
-	 * @param returnSyll
-	 * @param isReturnSyllLeft
-	 * @return
-	 */
+	// TODO: solve this via the optimality theory calculator once that's implemented
 	private Foot[] align(Foot[] feet, FootAlignment fa, FootBinarity fb,
 			boolean isMoraSensitive) {
+		if (isMoraSensitive) {
+			return alignMora(feet, fa, fb);
+		} else {
+			return alignSyll(feet, fa, fb);
+		}
+	}
+	
+	private Foot[] alignSyll(Foot[] feet, FootAlignment fa, FootBinarity fb) {
+		Foot[] newFeet = new Foot[feet.length];
+		
+		return newFeet;
+	}
+	
+	// FIXME: Assumes coda makes a syll two morae for the proof of concept! Needs moraic rules to be specified in Phonology
+	// Specifically, the existence of coda consonants and a list of possible features should be used
+	// The phonology can be reached via the sounds, as each is linked to a phonology.
+	private Foot[] alignMora(Foot[] feet, FootAlignment fa, FootBinarity fb) {
 		Foot[] newFeet = new Foot[feet.length];
 		
 		return newFeet;

@@ -2,6 +2,7 @@ package net.oijon.oling.datatypes.phonology.surface.sound;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Iterator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -13,7 +14,7 @@ import net.oijon.oling.datatypes.phonology.table.PhonoSystem;
  * Creates a string out of sounds.
  * Like Java strings, they are immutable. Treat them as such.
  */
-public class SoundString {
+public class SoundString implements Iterable<Sound> {
 
 	private final Sound[] sounds;
 	
@@ -320,5 +321,10 @@ public class SoundString {
 			sb.append(this.sounds[i].toString());
 		}
 		return sb.toString();
+	}
+
+	@Override
+	public Iterator<Sound> iterator() {
+		return Arrays.asList(sounds).iterator();
 	}
 }

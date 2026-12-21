@@ -17,7 +17,7 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 
-//last edit: 5/4/2026 -N3
+//last edit: 12/21/2026 -N3
 
 /**
  * The sounds of a language. Makes a list of sounds based off a PhonoSystem.
@@ -28,6 +28,7 @@ public class Phonology implements XMLDatatype {
 
 	private List<String> phonoList = new ArrayList<String>();
 	private PhonoSystem phonoSystem;
+	private MoraicRuleset moraicRuleset = MoraicRuleset.DEFAULT;
 	static Log log = Info.log;
 	
 	/**
@@ -129,6 +130,14 @@ public class Phonology implements XMLDatatype {
 				phonoList.remove(i);
 			}
 		}
+	}
+	
+	public MoraicRuleset getMoraicRuleset() {
+		return moraicRuleset;
+	}
+	
+	public void setMoraicRuleset(MoraicRuleset moraicRuleset) {
+		this.moraicRuleset = moraicRuleset;
 	}
 	
 	@Override

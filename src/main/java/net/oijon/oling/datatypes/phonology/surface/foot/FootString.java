@@ -2,6 +2,8 @@ package net.oijon.oling.datatypes.phonology.surface.foot;
 
 import java.util.Arrays;
 
+import net.oijon.oling.datatypes.phonology.surface.syllable.SyllableString;
+
 public class FootString {
 	private final Foot[] feet;
 	private final FootAlignment fa;
@@ -59,11 +61,13 @@ public class FootString {
 		return newFeet;
 	}
 	
-	// FIXME: Assumes coda makes a syll two morae for the proof of concept! Needs moraic rules to be specified in Phonology
-	// Specifically, the existence of coda consonants and a list of possible features should be used
-	// The phonology can be reached via the sounds, as each is linked to a phonology.
 	private Foot[] alignMora(Foot[] feet, FootAlignment fa, FootBinarity fb) {
 		Foot[] newFeet = new Foot[feet.length];
+		SyllableString ss = new SyllableString();
+		for (Foot f : feet) {
+			ss = ss.concat(f.getSyllables());
+		}
+		// TODO: trochee/iamb
 		
 		return newFeet;
 	}

@@ -35,6 +35,9 @@ public class Syllable {
 		this.coda = coda;
 		this.linkedPhono = p;
 		this.stress = stress;
+		
+		this.nucleusWeight = p.getMoraicRuleset().getNucleusWeight(nucleus);
+		this.codaWeight = p.getMoraicRuleset().getCodaWeight(coda);
 	}
 	
 	public int getMoraicWeight() {

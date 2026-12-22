@@ -22,22 +22,25 @@ public class Foot {
 	
 	private final Syllable syll1;
 	private final Syllable syll2;
+	private final boolean isTrueFoot;
 	
-	public Foot(Syllable syll1) {
+	public Foot(Syllable syll1, boolean isTrueFoot) {
 		this.syll1 = syll1;
 		this.syll2 = null;
+		this.isTrueFoot = isTrueFoot;
 	}
 	
 	public Foot(Syllable syll1, Syllable syll2) {
 		this.syll1 = syll1;
 		this.syll2 = syll2;
+		this.isTrueFoot = true;
 	}
 	
 	public Foot trochee() {
 		if (syll2 != null) {
 			return new Foot(syll1.setStress(Stress.PRIMARY), syll2.setStress(Stress.UNSTRESSED));
 		} else {
-			return new Foot(syll1);
+			return new Foot(syll1, isTrueFoot);
 		}
 	}
 	
@@ -45,7 +48,7 @@ public class Foot {
 		if (syll2 != null) {
 			return new Foot(syll1.setStress(Stress.UNSTRESSED), syll2.setStress(Stress.PRIMARY));
 		} else {
-			return new Foot(syll1);
+			return new Foot(syll1, isTrueFoot);
 		}
 	}
 	
@@ -66,15 +69,11 @@ public class Foot {
 		return s;
 	}
 	
-	/**
-	 * Checks if the given foot is a true foot, or if the given foot is instead just a footless syllable put into a
-	 * foot when needed for a given datastructure (ex. FootString)
-	 * @return true if a real foot, false otherwise
-	 */
 	public boolean isTrueFoot() {
-		return (syll1 != null && syll1.getStress() != Stress.UNSTRESSED) || (syll2 != null);
+		return isTrueFoot;
 	}
 	
+	/**
 	public static ArrayList<Foot> getFeetFromString(String string, Phonology p) {
 		ArrayList<Foot> feet = new ArrayList<>();
 		
@@ -101,6 +100,7 @@ public class Foot {
 		
 		return feet;
 	}
+	**/
 	
 	@Override
 	public String toString() {

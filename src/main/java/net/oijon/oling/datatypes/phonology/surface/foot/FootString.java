@@ -2,6 +2,7 @@ package net.oijon.oling.datatypes.phonology.surface.foot;
 
 import java.util.Arrays;
 
+import net.oijon.oling.datatypes.phonology.surface.syllable.Syllable;
 import net.oijon.oling.datatypes.phonology.surface.syllable.SyllableString;
 
 public class FootString {
@@ -68,6 +69,21 @@ public class FootString {
 			ss = ss.concat(f.getSyllables());
 		}
 		// TODO: trochee/iamb
+		if (fa == FootAlignment.LEFT) {
+			int currentMorae = 0;
+			Foot currentFoot;
+			boolean partial = false;
+			for (int i = 0; i < ss.length(); i++) {
+				Syllable s = ss.syllableAt(i);
+				if (!partial) {
+					
+				} else {
+					
+				}
+			}
+		} else {
+			
+		}
 		
 		return newFeet;
 	}

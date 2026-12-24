@@ -515,7 +515,7 @@ public class PhonoSystem extends FeaturalDatatype {
 					    for (int j = 0; j < diacritics.getLength(); j++) {
 					    	Node dn = diacritics.item(j);
 					    	if (dn.getNodeType() == Node.ELEMENT_NODE) {
-								Diacritic d = new Diacritic((Element) dn);
+								Diacritic d = Diacritic.fromXML((Element) dn);
 								ps.diacritics.put(d.getCharacter(), d);
 								for (String s : d.getFeatureKeys()) {
 									ps.features.putIfAbsent(s, new Feature(s, false, FeatureLevel.SYSTEM));

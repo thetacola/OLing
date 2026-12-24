@@ -27,10 +27,6 @@ public class Diacritic extends FeaturalDatatype {
 		super.features = features;
 	}
 	
-	public Diacritic(Element e) throws InvalidXMLException {
-		this.fromXML(e);
-	}
-	
 	public String getCharacter() {
 		return character;
 	}

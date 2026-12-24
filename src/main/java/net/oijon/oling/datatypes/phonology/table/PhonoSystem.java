@@ -2,21 +2,15 @@ package net.oijon.oling.datatypes.phonology.table;
 
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.io.StringReader;
-import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Scanner;
-import java.util.function.BiConsumer;
-
 import net.oijon.oling.datatypes.InvalidXMLException;
-import net.oijon.oling.datatypes.language.Language;
 import net.oijon.oling.datatypes.phonology.PhonoAnomaly;
 import net.oijon.oling.datatypes.phonology.feature.Diacritic;
 import net.oijon.oling.datatypes.phonology.feature.FeaturalDatatype;
@@ -55,7 +49,6 @@ public class PhonoSystem extends FeaturalDatatype {
 	private ArrayList<PhonoAnomaly> anomalies = new ArrayList<PhonoAnomaly>();
 	// FIXME: make a constructor without a feature, so that it can be filled by the parser
 	private SonorancyTree sonorancyTree = new SonorancyTree();
-	private int numDiacritics = -1;
 	static Log log = Info.log;
 	
 	/**
@@ -596,7 +589,7 @@ public class PhonoSystem extends FeaturalDatatype {
 		ArrayList<Phoneme> phonemes = this.getAllPhonemes();
 		for (int i = 0; i < phonemes.size(); i++) {
 			Phoneme p = phonemes.get(i);
-			int value = sonorancyTree.getPhonemeValue(p);
+			int value = sonorancyTree.getValue(p);
 			p.setSonorancy(value);
 		}
 	}

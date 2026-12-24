@@ -3,7 +3,6 @@ package net.oijon.oling.datatypes.phonology;
 // last edited: 12/18/25 -N3
 
 import net.oijon.oling.datatypes.InvalidXMLException;
-import net.oijon.oling.datatypes.XMLDatatype;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -18,7 +17,7 @@ import java.util.regex.Pattern;
  * Sometimes, encoding anomalies in Unicode make it such that certain characters have multiple codepoints. This class
  * creates a link between the anomaly and the correct phoneme.
  */
-public class PhonoAnomaly implements XMLDatatype {
+public class PhonoAnomaly {
 	private String fromStr;
 	private String toStr;
 
@@ -30,15 +29,6 @@ public class PhonoAnomaly implements XMLDatatype {
 	public PhonoAnomaly(String fromStr, String toStr) {
 		this.fromStr = fromStr;
 		this.toStr = toStr;
-	}
-
-	/**
-	 * Creates a pair from an XML element
-	 * @param e The element to read
-	 * @throws InvalidXMLException Thrown when the XML given is invalid for whatever reason
-	 */
-	public PhonoAnomaly(Element e) throws InvalidXMLException {
-		fromXML(e);
 	}
 
 	/**
@@ -83,44 +73,44 @@ public class PhonoAnomaly implements XMLDatatype {
 		return output;
 	}
 
-	@Override
-	public Element toXML() throws ParserConfigurationException {
+	public static Element toXML(PhonoAnomaly pa) throws ParserConfigurationException {
 		DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
 		Document doc = builder.newDocument();
 		Element root = doc.createElement("anomaly");
 
 		Element fromE = doc.createElement("from");
-		fromE.appendChild(doc.createTextNode(fromStr));
+		fromE.appendChild(doc.createTextNode(pa.fromStr));
 		root.appendChild(fromE);
 
 		Element toE = doc.createElement("to");
-		toE.appendChild(doc.createTextNode(toStr));
+		toE.appendChild(doc.createTextNode(pa.toStr));
 		root.appendChild(toE);
 
 		return root;
 	}
-
-	@Override
-	public void fromXML(Element e) throws InvalidXMLException {
+	
+	public static PhonoAnomaly fromXML(Element e) throws InvalidXMLException {
 		if (e.getTagName().equals("anomaly")) {
+			PhonoAnomaly pa = new PhonoAnomaly("", "");
 			NodeList nl = e.getChildNodes();
 			for (int i = 0; i < nl.getLength(); i++) {
 				Node n = nl.item(i);
 				switch (n.getNodeName()) {
 					case "from":
 						if (n.getNodeType() == Node.ELEMENT_NODE) {
-							fromStr = n.getTextContent();
+							pa.fromStr = n.getTextContent();
 						}
                         break;
 					case "to":
 						if (n.getNodeType() == Node.ELEMENT_NODE) {
-							toStr = n.getTextContent();
+							pa.toStr = n.getTextContent();
 						}
                         break;
 					default:
 
 				}
 			}
+			return pa;
 		} else {
 			throw new InvalidXMLException("Node name not expected name! Expected: anomaly; Actual: " + e.getTagName());
 		}

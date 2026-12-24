@@ -4,7 +4,6 @@ import java.time.Instant;
 import java.util.Date;
 
 import net.oijon.oling.datatypes.InvalidXMLException;
-import net.oijon.oling.datatypes.XMLDatatype;
 import net.oijon.oling.datatypes.tags.Multitag;
 import net.oijon.oling.datatypes.tags.Tag;
 import net.oijon.oling.info.Info;
@@ -21,7 +20,7 @@ import javax.xml.parsers.ParserConfigurationException;
  * Bundles metadata about a language into one object
  * @author alex
  */
-public class LanguageProperties implements XMLDatatype {
+public class LanguageProperties {
 
 	public static Log log = Info.log;
 	
@@ -35,10 +34,6 @@ public class LanguageProperties implements XMLDatatype {
 	public LanguageProperties() {
 		
 	}
-
-    public LanguageProperties(Element e) throws InvalidXMLException {
-        fromXML(e);
-    }
 
 	public LanguageProperties(LanguageProperties lp) {
 		this.isReadOnly = lp.isReadOnly();
@@ -248,38 +243,37 @@ public class LanguageProperties implements XMLDatatype {
 		this.dates[1] = (Date) edited.clone();
 	}
 
-    @Override
-    public Element toXML() throws ParserConfigurationException {
+    public static Element toXML(LanguageProperties lp) throws ParserConfigurationException {
         DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
         Document doc = builder.newDocument();
         Element root = doc.createElement("meta");
 
         Element ver = doc.createElement("version");
-        ver.appendChild(doc.createTextNode(getProperty(LanguageProperty.VERSION_EDITED)));
+        ver.appendChild(doc.createTextNode(lp.getProperty(LanguageProperty.VERSION_EDITED)));
         root.appendChild(ver);
 
         Element name = doc.createElement("name");
-        name.appendChild(doc.createTextNode(getProperty(LanguageProperty.NAME)));
+        name.appendChild(doc.createTextNode(lp.getProperty(LanguageProperty.NAME)));
         root.appendChild(name);
 
         Element id = doc.createElement("id");
-        id.appendChild(doc.createTextNode(getProperty(LanguageProperty.ID)));
+        id.appendChild(doc.createTextNode(lp.getProperty(LanguageProperty.ID)));
         root.appendChild(id);
 
         Element autonym = doc.createElement("autonym");
-        autonym.appendChild(doc.createTextNode(getProperty(LanguageProperty.AUTONYM)));
+        autonym.appendChild(doc.createTextNode(lp.getProperty(LanguageProperty.AUTONYM)));
         root.appendChild(autonym);
 
         Element timeCreated = doc.createElement("timeCreated");
-        timeCreated.appendChild(doc.createTextNode(getCreated().toInstant().toEpochMilli() + ""));
+        timeCreated.appendChild(doc.createTextNode(lp.getCreated().toInstant().toEpochMilli() + ""));
         root.appendChild(timeCreated);
 
         Element lastEdited = doc.createElement("lastEdited");
-        lastEdited.appendChild(doc.createTextNode(getEdited().toInstant().toEpochMilli() + ""));
+        lastEdited.appendChild(doc.createTextNode(lp.getEdited().toInstant().toEpochMilli() + ""));
         root.appendChild(lastEdited);
 
         Element readonly = doc.createElement("readonly");
-        readonly.appendChild(doc.createTextNode(isReadOnly + ""));
+        readonly.appendChild(doc.createTextNode(lp.isReadOnly + ""));
         root.appendChild(readonly);
 
         // TODO: add parent by language ID
@@ -291,38 +285,39 @@ public class LanguageProperties implements XMLDatatype {
         return root;
     }
 
-    @Override
-    public void fromXML(Element e) throws InvalidXMLException {
+    public static LanguageProperties fromXML(Element e) throws InvalidXMLException {
+    	LanguageProperties lp = new LanguageProperties();
         if (e.getTagName().equals("meta")) {
             NodeList nl = e.getChildNodes();
             for (int i = 0; i < nl.getLength(); i++) {
                 switch (nl.item(i).getNodeName()) {
                     case "version":
-                        this.setProperty(LanguageProperty.VERSION_EDITED, nl.item(i).getTextContent());
+                    	lp.setProperty(LanguageProperty.VERSION_EDITED, nl.item(i).getTextContent());
                         break;
                     case "name":
-                        this.setProperty(LanguageProperty.NAME, nl.item(i).getTextContent());
+                    	lp.setProperty(LanguageProperty.NAME, nl.item(i).getTextContent());
                         break;
                     case "id":
-                        this.setProperty(LanguageProperty.ID, nl.item(i).getTextContent());
+                    	lp.setProperty(LanguageProperty.ID, nl.item(i).getTextContent());
                         break;
                     case "autonym":
-                        this.setProperty(LanguageProperty.AUTONYM, nl.item(i).getTextContent());
+                    	lp.setProperty(LanguageProperty.AUTONYM, nl.item(i).getTextContent());
                         break;
                     case "timeCreated":
-                        this.setCreated(new Date(Long.parseLong(nl.item(i).getTextContent())));
+                    	lp.setCreated(new Date(Long.parseLong(nl.item(i).getTextContent())));
                         break;
                     case "lastEdited":
-                        this.setEdited(new Date(Long.parseLong(nl.item(i).getTextContent())));
+                    	lp.setEdited(new Date(Long.parseLong(nl.item(i).getTextContent())));
                         break;
                     case "readonly":
-                        this.setReadOnly(Boolean.parseBoolean(nl.item(i).getTextContent()));
+                    	lp.setReadOnly(Boolean.parseBoolean(nl.item(i).getTextContent()));
                         break;
                     default:
                         // TODO: add parent by language ID
 
                 }
             }
+            return lp;
         } else {
             throw new InvalidXMLException("Node name not expected name! Expected: meta; Actual: " + e.getTagName());
         }

@@ -25,10 +25,6 @@ public class SonorancyTree{
 		
 	}
 	
-	public SonorancyTree(Element e) throws InvalidXMLException {
-		fromXML(e);
-	}
-	
 	public SonorancyTree(Feature feature) {
 		root = new SonorancyNode(feature);
 	}
@@ -68,28 +64,30 @@ public class SonorancyTree{
 		return root.getValue(hm);
 	}
 
-	public Element toXML() throws ParserConfigurationException {
+	public static Element toXML(SonorancyTree st) throws ParserConfigurationException {
 		DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
 		Document doc = builder.newDocument();
 		Element root = doc.createElement("sonorancy");
 		
-		root.appendChild(doc.importNode(this.root.toXML(), true));
+		root.appendChild(doc.importNode(st.root.toXML(), true));
 		return root;
 	}
 	
-	public void fromXML(Element e) throws InvalidXMLException {
+	public static SonorancyTree fromXML(Element e) throws InvalidXMLException {
 		NodeList nl = e.getChildNodes();
+		SonorancyTree st = new SonorancyTree();
 		for (int i = 0; i < nl.getLength(); i++) {
 			Node n = nl.item(i);
 			if (n.getNodeType() == Node.ELEMENT_NODE) {
 				Element ne = (Element) n;
 				if (ne.getTagName().equals("son-feature")) {
-					this.root = new SonorancyNode(ne);
+					st.root = new SonorancyNode(ne);
 				}
 			}
 		}
 		
-		calcAllValues();
+		st.calcAllValues();
+		return st;
 	}
 	
 	@Override

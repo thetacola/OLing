@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.oijon.oling.datatypes.InvalidXMLException;
-import net.oijon.oling.datatypes.XMLDatatype;
 import net.oijon.oling.datatypes.phonology.table.PhonoSystem;
 import net.oijon.olog.Log;
 import net.oijon.oling.info.Info;
@@ -24,7 +23,7 @@ import javax.xml.parsers.ParserConfigurationException;
  * @author alex
  *
  */
-public class Phonology implements XMLDatatype {
+public class Phonology {
 
 	private List<String> phonoList = new ArrayList<String>();
 	private PhonoSystem phonoSystem;
@@ -58,15 +57,6 @@ public class Phonology implements XMLDatatype {
 			}
 		}
 	}
-
-    /**
-     * Creates a phonology from a given XML element
-     * @param e The element to create from
-     * @throws InvalidXMLException thrown if the XML tag is the wrong name or is otherwise invalid
-     */
-    public Phonology(Element e) throws InvalidXMLException {
-        fromXML(e);
-    }
 
 	/**
 	 * Allows the creation of an empty phonology from a file
@@ -177,29 +167,28 @@ public class Phonology implements XMLDatatype {
 		phonoList.clear();
 	}
 
-    @Override
-    public Element toXML() throws ParserConfigurationException {
+    public static Element toXML(Phonology p) throws ParserConfigurationException {
         DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
         Document doc = builder.newDocument();
         Element root = doc.createElement("phonology");
 
         Element sounds = doc.createElement("sounds");
-        for (String s : phonoList) {
+        for (String s : p.phonoList) {
             Element sound = doc.createElement("sound");
             sound.appendChild(doc.createTextNode(s));
             sounds.appendChild(sound);
         }
         root.appendChild(sounds);
 
-        Element phosys = (Element) doc.importNode(phonoSystem.toXML(), true);
+        Element phosys = (Element) doc.importNode(PhonoSystem.toXML(p.phonoSystem), true);
         root.appendChild(phosys);
 
         return root;
     }
 
-    @Override
-    public void fromXML(Element e) throws InvalidXMLException {
+    public static Phonology fromXML(Element e) throws InvalidXMLException {
         if (e.getTagName().equals("phonology")) {
+        	Phonology p = new Phonology();
             NodeList nl = e.getChildNodes();
             for (int i = 0; i < nl.getLength(); i++) {
                 Node n = nl.item(i);
@@ -208,20 +197,21 @@ public class Phonology implements XMLDatatype {
                         NodeList sounds = n.getChildNodes();
                         for (int j = 0; j < sounds.getLength(); j++) {
                             Node sound = sounds.item(j);
-                            if (!phonoList.contains(sound.getTextContent())) {
-                                this.phonoList.add(sound.getTextContent());
+                            if (!p.phonoList.contains(sound.getTextContent())) {
+                                p.phonoList.add(sound.getTextContent());
                             }
                         }
                         break;
                     case "tables":
                         if (n.getNodeType() == Node.ELEMENT_NODE) {
-                            phonoSystem = new PhonoSystem((Element) n);
+                            p.phonoSystem = PhonoSystem.fromXML((Element) n);
                         }
                         break;
                     default:
 
                 }
             }
+            return p;
         } else {
             throw new InvalidXMLException("Node name not expected name! Expected: phonology; Actual: " + e.getTagName());
         }

@@ -6,7 +6,7 @@ import java.util.HashMap;
 import java.util.function.BiConsumer;
 
 import net.oijon.oling.datatypes.InvalidXMLException;
-import net.oijon.oling.datatypes.phonology.feature.FeaturalXMLDatatype;
+import net.oijon.oling.datatypes.phonology.feature.FeaturalDatatype;
 import net.oijon.oling.datatypes.phonology.feature.Feature;
 import net.oijon.oling.datatypes.phonology.feature.FeatureLevel;
 import net.oijon.oling.datatypes.tags.Multitag;
@@ -29,7 +29,7 @@ import javax.xml.parsers.ParserConfigurationException;
  * @author alex
  *
  */
-public class PhonoTable extends FeaturalXMLDatatype {
+public class PhonoTable extends FeaturalDatatype {
 
 	private String name;
 	private ArrayList<PhonoColumn> columns = new ArrayList<>();
@@ -63,15 +63,6 @@ public class PhonoTable extends FeaturalXMLDatatype {
 	}
 
 	/**
-	 * Parses a PhonoTable from an XML element
-	 * @param e The XML element to use
-	 * @throws InvalidXMLException Thrown if the XML element is the wrong name or is otherwise invalid
-	 */
-	public PhonoTable(Element e) throws InvalidXMLException {
-		fromXML(e);
-	}
-
-	/**
 	 * Copy constructor
 	 * @param pt The PhonoTable to be copied
 	 */
@@ -79,7 +70,7 @@ public class PhonoTable extends FeaturalXMLDatatype {
 		initFeatures();
 		this.name = pt.name;
 		this.columns = new ArrayList<PhonoColumn>(pt.columns);
-		super.lowerObj = new ArrayList<FeaturalXMLDatatype>(pt.lowerObj);
+		super.lowerObj = new ArrayList<FeaturalDatatype>(pt.lowerObj);
 		super.features = new HashMap<String, Feature>(pt.features);
 		this.soundsPerCell = pt.soundsPerCell;
 		applyFeatures();
@@ -298,30 +289,29 @@ public class PhonoTable extends FeaturalXMLDatatype {
 		return false;
 	}
 
-    @Override
-    public Element toXML() throws ParserConfigurationException {
+    public static Element toXML(PhonoTable pt) throws ParserConfigurationException {
         DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
         Document doc = builder.newDocument();
         Element root = doc.createElement("table");
-        root.setAttribute("name", name);
+        root.setAttribute("name", pt.name);
 
         Element columnsE = doc.createElement("columns");
-        for (PhonoColumn pc : columns) {
-        	columnsE.appendChild(doc.importNode(pc.toXML(), true));
+        for (PhonoColumn pc : pt.columns) {
+        	columnsE.appendChild(doc.importNode(PhonoColumn.toXML(pc), true));
         }
         root.appendChild(columnsE);
 
         Element rowsE = doc.createElement("rows");        
-        for (FeaturalXMLDatatype fxd : super.lowerObj) {
+        for (FeaturalDatatype fxd : pt.lowerObj) {
         	if (fxd instanceof PhonoCategory) {
         		PhonoCategory pc = (PhonoCategory) fxd;
-        		rowsE.appendChild(doc.importNode(pc.toXML(), true));
+        		rowsE.appendChild(doc.importNode(PhonoCategory.toXML(pc), true));
         	}
         }
         
-        for (Feature f : features.values()) {
-        	if (f.getLevel().equals(level)) {
-        		Element fe = (Element) doc.importNode(f.toXML(), true);
+        for (Feature f : pt.features.values()) {
+        	if (f.getLevel().equals(pt.level)) {
+        		Element fe = (Element) doc.importNode(Feature.toXML(f), true);
         		root.appendChild(fe);
         	}
         }
@@ -331,11 +321,12 @@ public class PhonoTable extends FeaturalXMLDatatype {
         return root;
     }
 
-    @Override
-    public void fromXML(Element e) throws InvalidXMLException {
-    	initFeatures();
+    public static PhonoTable fromXML(Element e) throws InvalidXMLException {
 	    if (e.getTagName().equals("table")) {
-		    name = e.getAttribute("name");
+	    	PhonoTable pt = new PhonoTable("", new ArrayList<String>(), new ArrayList<PhonoCategory>(), 0);
+	    	pt.initFeatures();
+	    	
+		    pt.name = e.getAttribute("name");
 		    
 		    // the attribute way was how i was doing it before features were added
 		    // it's a nice shorthand, plus i don't need to change my test cases with this
@@ -345,33 +336,33 @@ public class PhonoTable extends FeaturalXMLDatatype {
 		    	case "NONE":
 		    		break;
 		    	case "ONSET":
-		    		this.features.put("SYLLPART_ONSET", new Feature("SYLLPART_ONSET", true, FeatureLevel.TABLE));
+		    		pt.features.put("SYLLPART_ONSET", new Feature("SYLLPART_ONSET", true, FeatureLevel.TABLE));
 		    		break;
 		    	case "NUCLEUS":
-		    		this.features.put("SYLLPART_NUCLEUS", new Feature("SYLLPART_NUCLEUS", true, FeatureLevel.TABLE));
+		    		pt.features.put("SYLLPART_NUCLEUS", new Feature("SYLLPART_NUCLEUS", true, FeatureLevel.TABLE));
 		    		break;
 		    	case "CODA":
-		    		this.features.put("SYLLPART_CODA", new Feature("SYLLPART_CODA", true, FeatureLevel.TABLE));
+		    		pt.features.put("SYLLPART_CODA", new Feature("SYLLPART_CODA", true, FeatureLevel.TABLE));
 		    		break;
 		    	case "ONSET_NUCLEUS":
-		    		this.features.put("SYLLPART_ONSET", new Feature("SYLLPART_ONSET", true, FeatureLevel.TABLE));
-		    		this.features.put("SYLLPART_NUCLEUS", new Feature("SYLLPART_NUCLEUS", true, FeatureLevel.TABLE));
+		    		pt.features.put("SYLLPART_ONSET", new Feature("SYLLPART_ONSET", true, FeatureLevel.TABLE));
+		    		pt.features.put("SYLLPART_NUCLEUS", new Feature("SYLLPART_NUCLEUS", true, FeatureLevel.TABLE));
 		    		break;
 		    	case "NUCLEUS_CODA":
-		    		this.features.put("SYLLPART_NUCLEUS", new Feature("SYLLPART_NUCLEUS", true, FeatureLevel.TABLE));
-		    		this.features.put("SYLLPART_CODA", new Feature("SYLLPART_CODA", true, FeatureLevel.TABLE));
+		    		pt.features.put("SYLLPART_NUCLEUS", new Feature("SYLLPART_NUCLEUS", true, FeatureLevel.TABLE));
+		    		pt.features.put("SYLLPART_CODA", new Feature("SYLLPART_CODA", true, FeatureLevel.TABLE));
 		    		break;
 		    	case "ONSET_CODA":
-		    		this.features.put("SYLLPART_ONSET", new Feature("SYLLPART_ONSET", true, FeatureLevel.TABLE));
-		    		this.features.put("SYLLPART_CODA", new Feature("SYLLPART_CODA", true, FeatureLevel.TABLE));
+		    		pt.features.put("SYLLPART_ONSET", new Feature("SYLLPART_ONSET", true, FeatureLevel.TABLE));
+		    		pt.features.put("SYLLPART_CODA", new Feature("SYLLPART_CODA", true, FeatureLevel.TABLE));
 		    		break;
 		    	case "ANY":
-		    		this.features.put("SYLLPART_ONSET", new Feature("SYLLPART_ONSET", true, FeatureLevel.TABLE));
-		    		this.features.put("SYLLPART_NUCLEUS", new Feature("SYLLPART_NUCLEUS", true, FeatureLevel.TABLE));
-		    		this.features.put("SYLLPART_CODA", new Feature("SYLLPART_CODA", true, FeatureLevel.TABLE));
+		    		pt.features.put("SYLLPART_ONSET", new Feature("SYLLPART_ONSET", true, FeatureLevel.TABLE));
+		    		pt.features.put("SYLLPART_NUCLEUS", new Feature("SYLLPART_NUCLEUS", true, FeatureLevel.TABLE));
+		    		pt.features.put("SYLLPART_CODA", new Feature("SYLLPART_CODA", true, FeatureLevel.TABLE));
 		    		break;
 		    	default:
-		    		log.warn("Found attribute for syllable part on table " + name + 
+		    		log.warn("Found attribute for syllable part on table " + pt.name + 
 		    				", though matched with no known value! Given: " + attrPart);
 		    }
 		    
@@ -383,7 +374,7 @@ public class PhonoTable extends FeaturalXMLDatatype {
 						NodeList columns = n.getChildNodes();
 						for (int j = 0; j < columns.getLength(); j++) {
 							Node column = columns.item(j);
-							this.columns.add(new PhonoColumn((Element) column));
+							pt.columns.add(PhonoColumn.fromXML((Element) column));
 						}
                         break;
 				    case "rows":
@@ -391,22 +382,23 @@ public class PhonoTable extends FeaturalXMLDatatype {
 				    	for (int j = 0; j < rowList.getLength(); j++) {
 							Node row = rowList.item(j);
 							Element rowE = (Element) row;
-							super.lowerObj.add(new PhonoCategory(rowE));
+							pt.lowerObj.add(PhonoCategory.fromXML(rowE));
 						}
                         break;
 				    case "feature":
 				    	String textContent = ((Element) n).getTextContent();
 	        			Feature f = new Feature(textContent, true, FeatureLevel.TABLE);
-	        			this.addFeature(f);
+	        			pt.addFeature(f);
 				    default:
 
 			    }
 		    }
-            fixIndecies();
+		    pt.fixIndecies();
+		    pt.applyFeatures();
+		    return pt;
 	    } else {
 		    throw new InvalidXMLException("Node name not expected name! Expected: table; Actual: " + e.getTagName());
 	    }
-	    this.applyFeatures();
     }
     
     @Override

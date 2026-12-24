@@ -426,6 +426,7 @@ public class UnitTests {
 			for (Sound s : soundsInferred) {
 				stringsInferred.add(s.toString());
 			}
+			log.debug("Inferred: " + stringsInferred.toString());
 			assertTrue(stringsInferred.contains("n"));
 			assertTrue(stringsInferred.contains("ɱ̚"));
 			assertTrue(stringsInferred.contains("ŋ")); 
@@ -442,6 +443,7 @@ public class UnitTests {
 			for (Sound s : soundsInferred) {
 				stringsInferred.add(s.toString());
 			}
+			log.debug("Inferred: " + stringsInferred.toString());
 			assertTrue(stringsInferred.contains("s"));
 			assertTrue(stringsInferred.contains("ʃ"));
 			assertTrue(!stringsInferred.contains("z")); 

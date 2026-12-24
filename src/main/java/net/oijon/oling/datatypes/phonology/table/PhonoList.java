@@ -1,7 +1,7 @@
 package net.oijon.oling.datatypes.phonology.table;
 
 import net.oijon.oling.datatypes.InvalidXMLException;
-import net.oijon.oling.datatypes.phonology.feature.FeaturalXMLDatatype;
+import net.oijon.oling.datatypes.phonology.feature.FeaturalDatatype;
 import net.oijon.oling.datatypes.phonology.feature.Feature;
 import net.oijon.oling.datatypes.phonology.feature.FeatureLevel;
 import net.oijon.oling.info.Info;
@@ -37,10 +37,6 @@ public class PhonoList extends PhonoCell {
 		initFeatures();
 	}
 
-	public PhonoList(Element e) throws InvalidXMLException {
-		fromXML(e);
-	}
-
 	public String getName() {
 		return name;
 	}
@@ -49,23 +45,22 @@ public class PhonoList extends PhonoCell {
 		this.name = name;
 	}
 
-	@Override
-	public Element toXML() throws ParserConfigurationException {
-		initFeatures();
+	public static Element toXML(PhonoList pl) throws ParserConfigurationException {
+		pl.initFeatures();
 		DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
 		Document doc = builder.newDocument();
 		Element root = doc.createElement("list");
-		root.setAttribute("name", name);
+		root.setAttribute("name", pl.name);
 		
-		for (Feature f : super.features.values()) {
-			Element fe = (Element) doc.importNode(f.toXML(), true);
+		for (Feature f : pl.features.values()) {
+			Element fe = (Element) doc.importNode(Feature.toXML(f), true);
 			root.appendChild(fe);
 		}
 		
-		for (FeaturalXMLDatatype fxd : super.lowerObj) {
+		for (FeaturalDatatype fxd : pl.lowerObj) {
 			if (fxd instanceof Phoneme) {
 				Phoneme p = (Phoneme) fxd;
-				Element pe = (Element) doc.importNode(p.toXML(), true);
+				Element pe = (Element) doc.importNode(Phoneme.toXML(p), true);
 				root.appendChild(pe);
 			}
 		}
@@ -73,57 +68,58 @@ public class PhonoList extends PhonoCell {
 		return root;
 	}
 
-	@Override
-	public void fromXML(Element e) throws InvalidXMLException {
-		initFeatures();
+	public static PhonoList fromXML(Element e) throws InvalidXMLException {
 		if (e.getTagName().equals("list")) {
-			name = e.getAttribute("name");
+			PhonoList pl = new PhonoList();
+			pl.initFeatures();
+			pl.name = e.getAttribute("name");
 			String attrPart = e.getAttribute("part");
 		    switch (attrPart) {
 		    	case "": 
 		    	case "NONE":
 		    		break;
 		    	case "ONSET":
-		    		this.features.put("SYLLPART_ONSET", new Feature("SYLLPART_ONSET", true, FeatureLevel.TABLE));
+		    		pl.features.put("SYLLPART_ONSET", new Feature("SYLLPART_ONSET", true, FeatureLevel.TABLE));
 		    		break;
 		    	case "NUCLEUS":
-		    		this.features.put("SYLLPART_NUCLEUS", new Feature("SYLLPART_NUCLEUS", true, FeatureLevel.TABLE));
+		    		pl.features.put("SYLLPART_NUCLEUS", new Feature("SYLLPART_NUCLEUS", true, FeatureLevel.TABLE));
 		    		break;
 		    	case "CODA":
-		    		this.features.put("SYLLPART_CODA", new Feature("SYLLPART_CODA", true, FeatureLevel.TABLE));
+		    		pl.features.put("SYLLPART_CODA", new Feature("SYLLPART_CODA", true, FeatureLevel.TABLE));
 		    		break;
 		    	case "ONSET_NUCLEUS":
-		    		this.features.put("SYLLPART_ONSET", new Feature("SYLLPART_ONSET", true, FeatureLevel.TABLE));
-		    		this.features.put("SYLLPART_NUCLEUS", new Feature("SYLLPART_NUCLEUS", true, FeatureLevel.TABLE));
+		    		pl.features.put("SYLLPART_ONSET", new Feature("SYLLPART_ONSET", true, FeatureLevel.TABLE));
+		    		pl.features.put("SYLLPART_NUCLEUS", new Feature("SYLLPART_NUCLEUS", true, FeatureLevel.TABLE));
 		    		break;
 		    	case "NUCLEUS_CODA":
-		    		this.features.put("SYLLPART_NUCLEUS", new Feature("SYLLPART_NUCLEUS", true, FeatureLevel.TABLE));
-		    		this.features.put("SYLLPART_CODA", new Feature("SYLLPART_CODA", true, FeatureLevel.TABLE));
+		    		pl.features.put("SYLLPART_NUCLEUS", new Feature("SYLLPART_NUCLEUS", true, FeatureLevel.TABLE));
+		    		pl.features.put("SYLLPART_CODA", new Feature("SYLLPART_CODA", true, FeatureLevel.TABLE));
 		    		break;
 		    	case "ONSET_CODA":
-		    		this.features.put("SYLLPART_ONSET", new Feature("SYLLPART_ONSET", true, FeatureLevel.TABLE));
-		    		this.features.put("SYLLPART_CODA", new Feature("SYLLPART_CODA", true, FeatureLevel.TABLE));
+		    		pl.features.put("SYLLPART_ONSET", new Feature("SYLLPART_ONSET", true, FeatureLevel.TABLE));
+		    		pl.features.put("SYLLPART_CODA", new Feature("SYLLPART_CODA", true, FeatureLevel.TABLE));
 		    		break;
 		    	case "ANY":
-		    		this.features.put("SYLLPART_ONSET", new Feature("SYLLPART_ONSET", true, FeatureLevel.TABLE));
-		    		this.features.put("SYLLPART_NUCLEUS", new Feature("SYLLPART_NUCLEUS", true, FeatureLevel.TABLE));
-		    		this.features.put("SYLLPART_CODA", new Feature("SYLLPART_CODA", true, FeatureLevel.TABLE));
+		    		pl.features.put("SYLLPART_ONSET", new Feature("SYLLPART_ONSET", true, FeatureLevel.TABLE));
+		    		pl.features.put("SYLLPART_NUCLEUS", new Feature("SYLLPART_NUCLEUS", true, FeatureLevel.TABLE));
+		    		pl.features.put("SYLLPART_CODA", new Feature("SYLLPART_CODA", true, FeatureLevel.TABLE));
 		    		break;
 		    	default:
-		    		log.warn("Found attribute for syllable part on list " + name + 
+		    		log.warn("Found attribute for syllable part on list " + pl.name + 
 		    				", though matched with no known value! Given: " + attrPart);
 		    }
 			NodeList nl = e.getChildNodes();
 			for (int i = 0; i < nl.getLength(); i++) {
 				Node n = nl.item(i);
 				if (n.getNodeName().equals("sound") && n.getNodeType() == Node.ELEMENT_NODE) {
-					Phoneme p = new Phoneme((Element) n);
-					super.lowerObj.add(p);
+					Phoneme p = Phoneme.fromXML((Element) n);
+					pl.lowerObj.add(p);
 				} else if (n.getNodeName().equals("feature") && n.getNodeType() == Node.ELEMENT_NODE) {
-					Feature f = new Feature((Element) n, level);
-					super.features.put(f.getName(), f);
+					Feature f = Feature.fromXML((Element) n, pl.level);
+					pl.features.put(f.getName(), f);
 				}
 			}
+			return pl;
 		} else {
 			throw new InvalidXMLException("Node name not expected name! Expected: list; Actual: " + e.getTagName());
 		}

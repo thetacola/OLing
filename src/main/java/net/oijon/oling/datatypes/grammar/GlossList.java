@@ -1,7 +1,6 @@
 package net.oijon.oling.datatypes.grammar;
 
 import net.oijon.oling.datatypes.InvalidXMLException;
-import net.oijon.oling.datatypes.XMLDatatype;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -21,7 +20,7 @@ import java.util.ArrayList;
  *
  */
 
-public class GlossList extends ArrayList<Gloss> implements XMLDatatype {
+public class GlossList extends ArrayList<Gloss> {
 
 	private static final long serialVersionUID = 2940848265098898582L;
 	private String name;
@@ -73,32 +72,33 @@ public class GlossList extends ArrayList<Gloss> implements XMLDatatype {
 		return returnString;
 	}
 
-    @Override
-    public Element toXML() throws ParserConfigurationException {
+
+    public static Element toXML(GlossList gl) throws ParserConfigurationException {
         DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
         Document doc = builder.newDocument();
         Element root = doc.createElement("glosses");
-        root.setAttribute("name", this.getName());
-        for (Gloss gloss : this) {
-            Element e = gloss.toXML();
+        root.setAttribute("name", gl.getName());
+        for (Gloss gloss : gl) {
+            Element e = Gloss.toXML(gloss);
             root.appendChild(e);
         }
 
         return root;
     }
 
-    @Override
-    public void fromXML(Element e) throws InvalidXMLException {
+    public static GlossList fromXML(Element e) throws InvalidXMLException {
 
+    	GlossList gl;
         if (e.getTagName().equals("glosses")) {
-            this.name = e.getAttribute("name");
+            gl = new GlossList(e.getAttribute("name"));
             NodeList nl = e.getChildNodes();
             for (int i = 0; i < nl.getLength(); i++) {
                 if (nl.item(i).getNodeName().equals("gloss") && nl.item(i).getNodeType() == Node.ELEMENT_NODE) {
-                    Gloss g = new Gloss((Element) nl.item(i));
-                    this.add(g);
+                    Gloss g = Gloss.fromXML((Element) nl.item(i));
+                    gl.add(g);
                 }
             }
+            return gl;
         } else {
             throw new InvalidXMLException("Node name not expected name! Expected: glosses; Actual: " + e.getTagName());
         }

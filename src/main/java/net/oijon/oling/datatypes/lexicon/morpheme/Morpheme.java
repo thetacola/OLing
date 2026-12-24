@@ -7,47 +7,219 @@ import javax.xml.parsers.ParserConfigurationException;
 import org.w3c.dom.Element;
 
 import net.oijon.oling.datatypes.InvalidXMLException;
-import net.oijon.oling.datatypes.XMLDatatype;
 import net.oijon.oling.datatypes.phonology.Phonology;
-import net.oijon.oling.datatypes.phonology.surface.Sound;
 import net.oijon.oling.datatypes.phonology.surface.SyllableString;
 
-/**
- * The atomic base of words. These base units cannot be broken into children. For those that can,
- * take a look at MorphemeWord
- * @see Lexeme
- * @author alex
- */
-public class Morpheme implements XMLDatatype {
+public class Morpheme {
 
+	/**
+	 * One must be very careful when editing this class. It should be immutable, however this cannot have final fields,
+	 * as the XML parser requires editing outside of a constructor. This is not ideal, but making sure that errors only appear
+	 * in the XML methods when 'final' is added should do the trick.
+	 */
+	
+	/**
+	 * Morphemes should theoretically only represent the elemental parts of a given word that cannot be broken down further, but
+	 * this makes it far easier to represent as a tree
+	 */
+	
 	private SyllableString sounds;
-	private String meaning = "";
+	private String meaning;
+	private MorphemeType mt;
+	private Morpheme left;
+	private Morpheme right;
+	
+	public Morpheme(SyllableString sounds, String meaning, MorphemeType mt) {
+		this.sounds = sounds;
+		this.meaning = meaning;
+		this.mt = mt;
+		this.left = null;
+		this.right = null;
+	}
+	
+	public Morpheme(SyllableString sounds, String meaning, MorphemeType mt, Morpheme left, Morpheme right) {
+		this.sounds = sounds;
+		this.meaning = meaning;
+		this.mt = mt;
+		ArrayList<Morpheme> checked = new ArrayList<>();
+		checked.add(this);
+		if (!checkForLoops(left, checked)) {
+			this.left = left;
+		} else {
+			this.left = null;
+		}
+		checked.clear();
+		checked.add(this);
+		if (!checkForLoops(right, checked)) {
+			this.right = right;
+		} else {
+			this.right = null;
+		}
+	}
 	
 	public Morpheme(SyllableString sounds, String meaning) {
 		this.sounds = sounds;
 		this.meaning = meaning;
+		this.mt = MorphemeType.FREE;
+		this.left = null;
+		this.right = null;
+	}
+	
+	public Morpheme(SyllableString sounds, String meaning, Morpheme left, Morpheme right) {
+		this.sounds = sounds;
+		this.meaning = meaning;
+		this.mt = MorphemeType.FREE;
+		ArrayList<Morpheme> checked = new ArrayList<>();
+		checked.add(this);
+		if (!checkForLoops(left, checked)) {
+			this.left = left;
+		} else {
+			this.left = null;
+		}
+		checked.clear();
+		checked.add(this);
+		if (!checkForLoops(right, checked)) {
+			this.right = right;
+		} else {
+			this.right = null;
+		}	 
+	}
+	
+	public Morpheme(Phonology p, String sounds, String meaning, MorphemeType mt) {
+		this.sounds = new SyllableString(p, sounds);
+		this.meaning = meaning;
+		this.mt = mt;
+	}
+	
+	public Morpheme(Phonology p, String sounds, String meaning, MorphemeType mt, Morpheme left, Morpheme right) {
+		this.sounds = new SyllableString(p, sounds);
+		this.meaning = meaning;
+		this.mt = mt;
+		ArrayList<Morpheme> checked = new ArrayList<>();
+		checked.add(this);
+		if (!checkForLoops(left, checked)) {
+			this.left = left;
+		} else {
+			this.left = null;
+		}
+		checked.clear();
+		checked.add(this);
+		if (!checkForLoops(right, checked)) {
+			this.right = right;
+		} else {
+			this.right = null;
+		}
 	}
 	
 	public Morpheme(Phonology p, String sounds, String meaning) {
 		this.sounds = new SyllableString(p, sounds);
-	}
-
-	public Morpheme(Element e) throws InvalidXMLException {
-		fromXML(e);
+		this.meaning = meaning;
+		this.mt = MorphemeType.FREE;
 	}
 	
+	public Morpheme(Phonology p, String sounds, String meaning, Morpheme left, Morpheme right) {
+		this.sounds = new SyllableString(p, sounds);
+		this.meaning = meaning;
+		this.mt = MorphemeType.FREE;
+		ArrayList<Morpheme> checked = new ArrayList<>();
+		checked.add(this);
+		if (!checkForLoops(left, checked)) {
+			this.left = left;
+		} else {
+			this.left = null;
+		}
+		checked.clear();
+		checked.add(this);
+		if (!checkForLoops(right, checked)) {
+			this.right = right;
+		} else {
+			this.right = null;
+		}
+	}
+	
+	public SyllableString getSounds() {
+		return new SyllableString(sounds);
+	}
+	
+	public String getMeaning() {
+		return meaning;
+	}
+	
+	public MorphemeType getType() {
+		return mt;
+	}
+	
+	public Morpheme getLeft() {
+		return left;
+	}
+	
+	public Morpheme getRight() {
+		return right;
+	}
+	
+	public Morpheme setLeft(Morpheme left) {
+		ArrayList<Morpheme> checked = new ArrayList<>();
+		checked.add(this);
+		if (!checkForLoops(left, checked)) {
+			return new Morpheme(this.sounds, this.meaning, this.mt, left, this.right);
+		} else {
+			return this;
+		}
+	}
+	
+	public Morpheme setRight(Morpheme right) {
+		ArrayList<Morpheme> checked = new ArrayList<>();
+		checked.add(this);
+		if (!checkForLoops(right, checked)) {
+			return new Morpheme(this.sounds, this.meaning, this.mt, this.right, right);
+		} else {
+			return this;
+		}
+	}
 	
 	
-	@Override
-	public Element toXML() throws ParserConfigurationException {
+	public static Element toXML(Morpheme m) throws ParserConfigurationException {
 		// TODO Auto-generated method stub
 		return null;
 	}
 
-	@Override
-	public void fromXML(Element e) throws InvalidXMLException {
+	
+	public Morpheme fromXML(Element e) throws InvalidXMLException {
 		// TODO Auto-generated method stub
-		
+		return null;
+	}
+	
+	/**
+	 * Checks for loops of a parent -> child -> parent type. Explicitly does not check for two separate parents sharing the same child
+	 * @param m The morpheme to check for loops
+	 * @param checked The list of previously-checked parents
+	 * @return true if there's an illegal loop, false otherwise
+	 */
+	private static boolean checkForLoops(Morpheme m, ArrayList<Morpheme> checked) {
+		if (m == null) {
+			return false;
+		} else if (checked.contains(m)) {
+			return true;
+		} else {
+			checked.add(m);
+			ArrayList<Morpheme> leftList = new ArrayList<>();
+			leftList.addAll(checked);
+			ArrayList<Morpheme> rightList = new ArrayList<>();
+			rightList.addAll(checked);
+			return checkForLoops(m.left, leftList) || checkForLoops(m.right, rightList);
+		}
+	}
+	
+	@Override
+	public int hashCode() {
+		int childHash = 0;
+		if (left != null) {
+			childHash = childHash ^ left.hashCode();
+		}
+		if (right != null) {
+			childHash = childHash ^ right.hashCode() * 31;
+		}
+		return sounds.hashCode() ^ meaning.hashCode() ^ childHash;
 	}
 	
 }

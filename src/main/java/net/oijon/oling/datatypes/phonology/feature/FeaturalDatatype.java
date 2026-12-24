@@ -4,12 +4,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.function.BiConsumer;
-import net.oijon.oling.datatypes.XMLDatatype;
 import net.oijon.oling.datatypes.phonology.table.Phoneme;
 
-public abstract class FeaturalXMLDatatype implements XMLDatatype {
+public abstract class FeaturalDatatype {
 
-	protected ArrayList<FeaturalXMLDatatype> lowerObj = new ArrayList<>();
+	protected ArrayList<FeaturalDatatype> lowerObj = new ArrayList<>();
 	protected HashMap<String, Feature> features = new HashMap<String, Feature>();
 	protected FeatureLevel level;
 	
@@ -54,7 +53,7 @@ public abstract class FeaturalXMLDatatype implements XMLDatatype {
     	ArrayList<Phoneme> list = new ArrayList<>();
     	
     	for (int i = 0; i < lowerObj.size(); i++) {
-    		FeaturalXMLDatatype fxd = lowerObj.get(i);
+    		FeaturalDatatype fxd = lowerObj.get(i);
     		list.addAll(fxd.getAllPhonemes());
     	}
     	
@@ -62,7 +61,7 @@ public abstract class FeaturalXMLDatatype implements XMLDatatype {
     }
     
     protected void putFeatures() {
-    	for (FeaturalXMLDatatype fxd : lowerObj) {
+    	for (FeaturalDatatype fxd : lowerObj) {
     		// set true features to lower datatype
     		features.forEach(new BiConsumer<String, Feature>() {
    				@Override
@@ -79,7 +78,7 @@ public abstract class FeaturalXMLDatatype implements XMLDatatype {
     
     protected void applyFeatures() {
     	// propagates true features down, then get features from all other lower datatypes as false back up
-    	for (FeaturalXMLDatatype fxd : lowerObj) {
+    	for (FeaturalDatatype fxd : lowerObj) {
     		// get missing features from lower datatype
 			fxd.getFeatures().forEach(new BiConsumer<String, Feature>() {
 				@Override

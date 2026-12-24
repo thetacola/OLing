@@ -13,7 +13,7 @@ import org.w3c.dom.Node;
 
 import net.oijon.oling.datatypes.InvalidXMLException;
 
-public class Diacritic extends FeaturalXMLDatatype {
+public class Diacritic extends FeaturalDatatype {
 
 	private String character = "";
 	
@@ -40,41 +40,42 @@ public class Diacritic extends FeaturalXMLDatatype {
     	return features;
     }
 	
-	@Override
-	public Element toXML() throws ParserConfigurationException {
+	public static Element toXML(Diacritic d) throws ParserConfigurationException {
 		DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
 		Document doc = builder.newDocument();
 		Element root = doc.createElement("diacritic");
 		
 		Element charE = doc.createElement("char");
-		charE.setTextContent(character);
+		charE.setTextContent(d.character);
 		root.appendChild(charE);
 		
-		for (Feature f : super.features.values()) {
-			root.appendChild(doc.importNode(f.toXML(), true));
+		for (Feature f : d.features.values()) {
+			root.appendChild(doc.importNode(Feature.toXML(f), true));
 		}
 		
 		return root;
 	}
 	
-	public void fromXML(Element e) throws InvalidXMLException {
-		initFeatures();
+	public static Diacritic fromXML(Element e) throws InvalidXMLException {
 		if (e.getTagName().equals("diacritic")) {
+			Diacritic d = new Diacritic("");
+			d.initFeatures();
 			for (int i = 0; i < e.getChildNodes().getLength(); i++) {
 				Node child = e.getChildNodes().item(i);
 				if (child.getNodeType() == Node.ELEMENT_NODE) {
 					Element childE = (Element) child;
 					switch (childE.getTagName()) {
 						case "char":
-							character = childE.getTextContent();
+							d.character = childE.getTextContent();
 							break;
 						case "feature":
-							Feature f = new Feature(childE, level);
-	            			this.addFeature(f);
+							Feature f = Feature.fromXML(childE, d.level);
+	            			d.addFeature(f);
 	            			break;
 					}
 				}
 			}
+			return d;
 		} else {
 			throw new InvalidXMLException("Node name not expected name! Expected: diacritic; Actual: " + e.getTagName()); 
 		}

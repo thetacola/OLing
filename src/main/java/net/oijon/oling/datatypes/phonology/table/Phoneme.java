@@ -1,7 +1,7 @@
 package net.oijon.oling.datatypes.phonology.table;
 
 import net.oijon.oling.datatypes.InvalidXMLException;
-import net.oijon.oling.datatypes.phonology.feature.FeaturalXMLDatatype;
+import net.oijon.oling.datatypes.phonology.feature.FeaturalDatatype;
 import net.oijon.oling.datatypes.phonology.feature.Feature;
 import net.oijon.oling.datatypes.phonology.feature.FeatureLevel;
 
@@ -17,7 +17,7 @@ import javax.xml.parsers.ParserConfigurationException;
 /**
  * Creates the equivalent of an individual phoneme on the IPA chart
  */
-public class Phoneme extends FeaturalXMLDatatype {
+public class Phoneme extends FeaturalDatatype {
 
     private int index;
     private String sound;
@@ -43,15 +43,6 @@ public class Phoneme extends FeaturalXMLDatatype {
     	initFeatures();
         this.sound = sound;
         this.index = index;
-    }
-
-    /**
-     * Creates a phoneme from an XML element
-     * @param e The XML element to use
-     * @throws InvalidXMLException Thrown when the XML element given is malformed
-     */
-    public Phoneme(Element e) throws InvalidXMLException {
-        fromXML(e);
     }
 
     /**
@@ -103,19 +94,18 @@ public class Phoneme extends FeaturalXMLDatatype {
     	this.sonorancy = sonorancy;
     }
     
-    @Override
-    public Element toXML() throws ParserConfigurationException {
+    public static Element toXML(Phoneme p) throws ParserConfigurationException {
         DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
         Document doc = builder.newDocument();
         Element root = doc.createElement("sound");
-        root.setAttribute("index", index + "");
-        if (!sound.equals("*") && !sound.equals("#")) {
+        root.setAttribute("index", p.index + "");
+        if (!p.sound.equals("*") && !p.sound.equals("#")) {
             Element charElement = doc.createElement("char");
-            charElement.appendChild(doc.createTextNode(sound));
+            charElement.appendChild(doc.createTextNode(p.sound));
             root.appendChild(charElement);
-            for (Feature f : features.values()) {
+            for (Feature f : p.features.values()) {
             	if (f.getValue() && f.getLevel() == FeatureLevel.SOUND) {
-            		root.appendChild(doc.importNode(f.toXML(), true));
+            		root.appendChild(doc.importNode(Feature.toXML(f), true));
             	}
             }
         }
@@ -123,11 +113,11 @@ public class Phoneme extends FeaturalXMLDatatype {
         return root;
     }
 
-    @Override
-    public void fromXML(Element e) throws InvalidXMLException {
-    	initFeatures();
+    public static Phoneme fromXML(Element e) throws InvalidXMLException {
         if (e.getTagName().equals("sound")) {
-            index = Integer.parseInt(e.getAttribute("index"));
+        	Phoneme p = new Phoneme("");
+        	p.initFeatures();
+            p.index = Integer.parseInt(e.getAttribute("index"));
             
             boolean complex = false;
             for (int i = 0; i < e.getChildNodes().getLength(); i++) {
@@ -138,16 +128,17 @@ public class Phoneme extends FeaturalXMLDatatype {
             		Element childE = (Element) child;
             		if (childE.getTagName().equals("char")) {
             			complex = true;
-            			sound = childE.getTextContent();
+            			p.sound = childE.getTextContent();
             		} else if (childE.getTagName().equals("feature")) {
-            			Feature f = new Feature(childE, level);
-            			this.addFeature(f);
+            			Feature f = Feature.fromXML(childE, p.level);
+            			p.addFeature(f);
             		}
             	}
             }
             if (!complex) {
-            	sound = e.getTextContent();
+            	p.sound = e.getTextContent();
             }
+            return p;
         } else {
             throw new InvalidXMLException("Node name not expected name! Expected: sound; Actual: " + e.getTagName());
         }

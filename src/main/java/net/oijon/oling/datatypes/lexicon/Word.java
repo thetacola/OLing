@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Date;
 
 import net.oijon.oling.datatypes.InvalidXMLException;
-import net.oijon.oling.datatypes.XMLDatatype;
 import net.oijon.oling.datatypes.phonology.surface.Syllable;
 import net.oijon.oling.datatypes.tags.Multitag;
 import net.oijon.oling.datatypes.tags.Tag;
@@ -23,11 +22,11 @@ import javax.xml.parsers.ParserConfigurationException;
 /**
  * Stores a word, including various properties about the word.
  * @author alex
- * @deprecated as of 3.2.0, as it has been superceded by MorphemeWord.
+ * @deprecated as of 3.2.0, as it has been superceded by Morpheme.
  */
 
 @Deprecated
-public class Word implements XMLDatatype {
+public class Word {
 
 	public static Log log = Info.log;
 	
@@ -44,15 +43,6 @@ public class Word implements XMLDatatype {
 		wp.setProperty(WordProperty.MEANING, meaning);
 		//TODO: automatically get IPA from name via orthography
 	}
-
-    /**
-     * Creates a word from an XML element.
-     * @param e The XML element to use.
-     * @throws InvalidXMLException Thrown when the XML element given is malformed
-     */
-    public Word(Element e) throws InvalidXMLException {
-        this.fromXML(e);
-    }
 
 	/**
 	 * Copy constructor
@@ -149,33 +139,32 @@ public class Word implements XMLDatatype {
 		return returnString;
 	}
 
-    @Override
-    public Element toXML() throws ParserConfigurationException {
+    public static Element toXML(Word w) throws ParserConfigurationException {
         DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
         Document doc = builder.newDocument();
         Element root = doc.createElement("word");
 
         Element name = doc.createElement("name");
-        name.appendChild(doc.createTextNode(wp.getProperty(WordProperty.NAME)));
+        name.appendChild(doc.createTextNode(w.wp.getProperty(WordProperty.NAME)));
 
         Element meaning = doc.createElement("meaning");
-        meaning.appendChild(doc.createTextNode(wp.getProperty(WordProperty.MEANING)));
+        meaning.appendChild(doc.createTextNode(w.wp.getProperty(WordProperty.MEANING)));
 
         Element pronunciation = doc.createElement("pronunciation");
-        pronunciation.appendChild(doc.createTextNode(wp.getProperty(WordProperty.PRONUNCIATION)));
+        pronunciation.appendChild(doc.createTextNode(w.wp.getProperty(WordProperty.PRONUNCIATION)));
 
         Element etymology = doc.createElement("etymology");
-        etymology.appendChild(doc.createTextNode(wp.getProperty(WordProperty.ETYMOLOGY)));
+        etymology.appendChild(doc.createTextNode(w.wp.getProperty(WordProperty.ETYMOLOGY)));
 
         Element created = doc.createElement("timeCreated");
-        created.appendChild(doc.createTextNode(wp.getCreationDate().toInstant().toEpochMilli() + ""));
+        created.appendChild(doc.createTextNode(w.wp.getCreationDate().toInstant().toEpochMilli() + ""));
 
         Element edited = doc.createElement("timeEdited");
-        edited.appendChild(doc.createTextNode(wp.getEditDate().toInstant().toEpochMilli() + ""));
+        edited.appendChild(doc.createTextNode(w.wp.getEditDate().toInstant().toEpochMilli() + ""));
         root.appendChild(edited);
 
         Element classes = doc.createElement("classes");
-        for (String s : this.classes) {
+        for (String s : w.classes) {
             Element wordclass = doc.createElement("class");
             wordclass.appendChild(doc.createTextNode(s));
             classes.appendChild(wordclass);
@@ -191,37 +180,37 @@ public class Word implements XMLDatatype {
         return root;
     }
 
-    @Override
-    public void fromXML(Element e) throws InvalidXMLException {
+    public static Word fromXML(Element e) throws InvalidXMLException {
         if (e.getTagName().equals("word")) {
+        	Word w = new Word("", "");
             NodeList nl = e.getChildNodes();
             for (int i = 0; i < nl.getLength(); i++) {
                 // Note that this doesn't throw an exception if it can't find any of the elements.
                 // This is intentional, as they should just be null if that's the case.
                 switch (nl.item(i).getNodeName()) {
                     case "name":
-                        this.wp.setProperty(WordProperty.NAME, nl.item(i).getTextContent());
+                        w.wp.setProperty(WordProperty.NAME, nl.item(i).getTextContent());
                         break;
                     case "meaning":
-                        this.wp.setProperty(WordProperty.MEANING, nl.item(i).getTextContent());
+                        w.wp.setProperty(WordProperty.MEANING, nl.item(i).getTextContent());
                         break;
                     case "pronunciation":
-                        this.wp.setProperty(WordProperty.PRONUNCIATION, nl.item(i).getTextContent());
+                        w.wp.setProperty(WordProperty.PRONUNCIATION, nl.item(i).getTextContent());
                         break;
                     case "etymology":
-                        this.wp.setProperty(WordProperty.ETYMOLOGY, nl.item(i).getTextContent());
+                        w.wp.setProperty(WordProperty.ETYMOLOGY, nl.item(i).getTextContent());
                         break;
                     case "timeCreated":
-                        this.wp.setCreationDate(new Date(Long.parseLong(nl.item(i).getTextContent())));
+                        w.wp.setCreationDate(new Date(Long.parseLong(nl.item(i).getTextContent())));
                         break;
                     case "timeEdited":
-                        this.wp.setEditDate(new Date(Long.parseLong(nl.item(i).getTextContent())));
+                        w.wp.setEditDate(new Date(Long.parseLong(nl.item(i).getTextContent())));
                         break;
                     case "classes":
                         NodeList classList = nl.item(i).getChildNodes();
                         for (int j = 0; j < classList.getLength(); j++) {
                             if (classList.item(j).getNodeName().equals("class")) {
-                                this.classes.add(classList.item(j).getTextContent());
+                                w.classes.add(classList.item(j).getTextContent());
                             }
                         }
                         break;
@@ -229,6 +218,7 @@ public class Word implements XMLDatatype {
                         // TODO: add synonyms and homonyms
                 }
             }
+            return w;
         } else {
             throw new InvalidXMLException("Node name not expected name! Expected: word; Actual: " + e.getTagName());
         }

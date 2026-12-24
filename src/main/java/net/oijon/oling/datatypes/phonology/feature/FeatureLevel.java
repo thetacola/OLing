@@ -10,5 +10,6 @@ public enum FeatureLevel {
 	COLUMN,
 	TABLE,
 	SYSTEM,
-	OTHER;
+	OTHER,
+	UNKNOWN; // useful when parsing from file
 }

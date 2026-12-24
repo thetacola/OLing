@@ -3,7 +3,6 @@ package net.oijon.oling.datatypes.lexicon;
 import java.util.ArrayList;
 
 import net.oijon.oling.datatypes.InvalidXMLException;
-import net.oijon.oling.datatypes.XMLDatatype;
 import net.oijon.olog.Log;
 
 import net.oijon.oling.info.Info;
@@ -23,7 +22,7 @@ import javax.xml.parsers.ParserConfigurationException;
  * @author alex
  *
  */
-public class Lexicon implements XMLDatatype {
+public class Lexicon {
 
 	private ArrayList<Word> wordList = new ArrayList<Word>();
 	
@@ -45,15 +44,6 @@ public class Lexicon implements XMLDatatype {
 			this.addWord(words.get(i));
 		}
 	}
-
-    /**
-     * Creates a lexicon from an XML element
-     * @param e The XML element to use
-     * @throws InvalidXMLException Thrown when the XML element given is malformed
-     */
-    public Lexicon(Element e) throws InvalidXMLException {
-        fromXML(e);
-    }
 
 	/**
 	 * Copy constructor
@@ -128,29 +118,29 @@ public class Lexicon implements XMLDatatype {
 		return false;
 	}
 
-    @Override
-    public Element toXML() throws ParserConfigurationException {
+    public static Element toXML(Lexicon l) throws ParserConfigurationException {
         DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
         Document doc = builder.newDocument();
         Element root = doc.createElement("lexicon");
 
-        for (Word w : this.wordList) {
-            root.appendChild(doc.importNode(w.toXML(), true));
+        for (Word w : l.wordList) {
+            root.appendChild(doc.importNode(Word.toXML(w), true));
         }
 
         return root;
     }
 
-    @Override
-    public void fromXML(Element e) throws InvalidXMLException {
+    public static Lexicon fromXML(Element e) throws InvalidXMLException {
         if (e.getTagName().equals("lexicon")) {
+        	Lexicon l = new Lexicon();
             NodeList nl = e.getChildNodes();
             for (int i = 0; i < nl.getLength(); i++) {
                 if (nl.item(i).getNodeName().equals("word") && nl.item(i).getNodeType() == Node.ELEMENT_NODE) {
-                    Word w = new Word((Element) nl.item(i));
-                    wordList.add(w);
+                    Word w = Word.fromXML((Element) nl.item(i));
+                    l.wordList.add(w);
                 }
             }
+            return l;
         } else {
             throw new InvalidXMLException("Node name not expected name! Expected: lexicon; Actual: " + e.getTagName());
         }

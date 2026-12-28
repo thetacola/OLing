@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+
+import org.w3c.dom.Element;
+
 import clojure.java.api.Clojure;
 import clojure.lang.IFn;
 import net.oijon.oling.datatypes.phonology.Phonology;
@@ -24,12 +27,13 @@ public class Sound {
 	private final HashMap<String, Feature> features = new HashMap<>();
 	private final Phonology linkedPhono;
 	
+	private static final IFn require = Clojure.var("clojure.core", "require");
+	
 	// TODO: add ability to generate sounds from the system, adding diacritics as needed
 	
 	public static ArrayList<Sound> generatePossibleSounds(Phonology phono, Feature[] setFeatures) {
 		ArrayList<Sound> possibilities = new ArrayList<Sound>();
 		
-		IFn require = Clojure.var("clojure.core", "require");
 		require.invoke(Clojure.read("net.oijon.oling.clojure.InferSurface"));
 				
 		HashMap<String, List<String>> sounds = new HashMap<>();
@@ -150,6 +154,14 @@ public class Sound {
 	
 	public HashMap<String, Feature> getFeatures() {
 		return new HashMap<String, Feature>(features);
+	}
+	
+	public static Element toXML(Sound s) {
+		return null;
+	}
+	
+	public static Sound fromXML(Element e, Phonology p) {
+		return null;
 	}
 	
 	@Override

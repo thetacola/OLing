@@ -16,7 +16,7 @@ public class Info {
 	private static String fullVersion = "OLing - v" + versionNum;
 	
 	private static String generateVersionNum() {
-		return "3.2.0";
+		return "3.2.1";
 	}
 	
 	/**

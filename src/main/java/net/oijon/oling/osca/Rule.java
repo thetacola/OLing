@@ -3,6 +3,7 @@ package net.oijon.oling.osca;
 import java.util.ArrayList;
 import java.util.regex.Pattern;
 
+import net.oijon.oling.info.Info;
 import net.oijon.olog.Log;
 
 /**
@@ -11,7 +12,7 @@ import net.oijon.olog.Log;
  */
 public class Rule {
 	
-	static Log log = new Log(System.getProperty("user.home") + "/.osca");
+	static Log log = Info.log;
 
 	protected static char[] whitespaces = {' ', '\t', '\n', '\r', '\f'};
 	

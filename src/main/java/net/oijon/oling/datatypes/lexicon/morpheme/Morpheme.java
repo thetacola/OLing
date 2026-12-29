@@ -9,6 +9,7 @@ import org.w3c.dom.Element;
 import net.oijon.oling.datatypes.InvalidXMLException;
 import net.oijon.oling.datatypes.phonology.Phonology;
 import net.oijon.oling.datatypes.phonology.surface.SyllableString;
+import net.oijon.oling.osca.Rule;
 
 public class Morpheme {
 
@@ -28,6 +29,7 @@ public class Morpheme {
 	private MorphemeType mt;
 	private Morpheme left;
 	private Morpheme right;
+	private ArrayList<Rule> comboRuleset = new ArrayList<>();
 	
 	public Morpheme(SyllableString sounds, String meaning, MorphemeType mt) {
 		this.sounds = sounds;
@@ -83,6 +85,37 @@ public class Morpheme {
 		} else {
 			this.right = null;
 		}	 
+	}
+	
+	public Morpheme(Morpheme left, Morpheme right) {
+		ArrayList<Morpheme> checked = new ArrayList<>();
+		checked.add(this);
+		if (!checkForLoops(left, checked)) {
+			this.left = left;
+		} else {
+			this.left = null;
+		}
+		checked.clear();
+		checked.add(this);
+		if (!checkForLoops(right, checked)) {
+			this.right = right;
+		} else {
+			this.right = null;
+		}
+		
+		if (left != null && right != null) {
+			this.sounds = left.getSounds().concat(right.getSounds());
+			this.meaning = left.getMeaning() + "." + right.getMeaning();
+		} else if (left != null) {
+			this.sounds = left.getSounds();
+			this.meaning = left.getMeaning();
+		} else if (right != null) {
+			this.sounds = right.getSounds();
+			this.meaning = right.getMeaning();
+		} else {
+			this.sounds = new SyllableString();
+			this.meaning = "";
+		}
 	}
 	
 	public Morpheme(Phonology p, String sounds, String meaning, MorphemeType mt) {

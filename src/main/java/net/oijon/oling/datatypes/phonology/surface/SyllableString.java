@@ -366,9 +366,10 @@ public class SyllableString {
 				}
 			}
 			
-			if (syllmap.size() <= largestIndex) {
+			if (syllmap.size() <= largestIndex && syllmap.size() != 0) {
 				// necessitates a gap
 				log.warn("Parsed syllable string has indexes higher than the size of the string, attempting repair via closing gaps...");
+				log.debug(syllmap.size() + " <= " + largestIndex);
 				ArrayList<Syllable> listedSylls = new ArrayList<>();
 				for (int i = 0; i <= largestIndex; i++) {
 					Syllable s = syllmap.get(i);

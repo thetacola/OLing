@@ -342,9 +342,10 @@ public class SoundString {
 				}
 			}
 			
-			if (soundmap.size() <= largestIndex) {
+			if (soundmap.size() <= largestIndex && soundmap.size() != 0) {
 				// necessitates a gap
 				log.warn("Parsed sound string has indexes higher than the size of the string, attempting repair via closing gaps...");
+				log.debug(soundmap.size() + " <= " + largestIndex);
 				ArrayList<Sound> listedSounds = new ArrayList<>();
 				for (int i = 0; i <= largestIndex; i++) {
 					Sound s = soundmap.get(i);

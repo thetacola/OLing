@@ -35,7 +35,7 @@ public class SoundString {
 		this.sounds = new Sound[0];
 	}
 	
-	public SoundString(Phonology p, String str) {
+	public SoundString(String str, Phonology p) {
 		PhonoSystem ps = p.getPhonoSystem();
 		
 		// FIXME: cannot handle diacritics preceding a character!

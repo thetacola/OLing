@@ -1,5 +1,7 @@
 package net.oijon.oling.datatypes.phonology.surface;
 
+import java.util.Objects;
+
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
@@ -87,9 +89,9 @@ public class Syllable {
 	}
 	
 	public static Syllable fromXML(Element e, Phonology p) {
-		SoundString onset = new SoundString();
-		SoundString nucleus = new SoundString();
-		SoundString coda = new SoundString();
+		SoundString onset = null;
+		SoundString nucleus = null;
+		SoundString coda = null;
 		
 		NodeList nl = e.getChildNodes();
 		for (int i = 0; i < nl.getLength(); i++) {
@@ -115,7 +117,7 @@ public class Syllable {
 	}
 	
 	private static SoundString getFromChildTag(NodeList nl, Phonology p) {
-		SoundString s = new SoundString();
+		SoundString s = null;
 		for (int i = 0; i < nl.getLength(); i++) {
 			Node n = nl.item(i);
 			if (n.getNodeType() == Node.ELEMENT_NODE) {
@@ -137,9 +139,29 @@ public class Syllable {
 	@Override
 	public String toString() {
 		String returnString = "";
-		returnString += onset.toString();
-		returnString += nucleus.toString();
-		returnString += coda.toString();
+		if (onset != null) {
+			returnString += onset.toString();
+		}
+		if (nucleus != null) {
+			returnString += nucleus.toString();
+		}
+		if (coda != null) {
+			returnString += coda.toString();
+		}
 		return returnString;
+	}
+	
+	@Override
+	public boolean equals(Object o) {
+		if (o instanceof Syllable) {
+			Syllable s = (Syllable) o;
+			return Objects.equals(onset, s.onset) && Objects.equals(nucleus, s.nucleus) && Objects.equals(coda, s.coda);
+		}
+		return false;
+	}
+	
+	@Override
+	public int hashCode() {
+		return Objects.hash(onset, nucleus, coda);
 	}
 }

@@ -23,6 +23,8 @@ import net.oijon.oling.datatypes.phonology.feature.Feature;
 import net.oijon.oling.datatypes.phonology.feature.FeatureLevel;
 import net.oijon.oling.datatypes.phonology.feature.sonorancy.SonorancyTree;
 import net.oijon.oling.datatypes.phonology.surface.Sound;
+import net.oijon.oling.datatypes.phonology.surface.SoundString;
+import net.oijon.oling.datatypes.phonology.surface.Syllable;
 import net.oijon.oling.datatypes.phonology.surface.SyllableString;
 import net.oijon.oling.datatypes.phonology.table.Phoneme;
 import net.oijon.oling.datatypes.phonology.table.PhonoCategory;
@@ -455,5 +457,42 @@ public class UnitTests {
 		}
 		
 		log.info("Sound inference via features successfully verified!");
+	}
+	
+	@Test
+	void testSurfaceForms() {
+		log.info("Testing surface forms...");
+		try {
+			File f = Paths.get(UnitTests.class.getClassLoader().getResource("testish.xml").toURI()).toFile();
+			Language l = Language.parse(f);
+			
+			Sound s = new Sound("h", l.getPhono());
+			Sound newS = Sound.fromXML(Sound.toXML(s), l.getPhono());
+			log.info(s.toString() + " -> " + newS.toString());
+			assertEquals(s, newS);
+			
+			SoundString ss = new SoundString("hi", l.getPhono());
+			SoundString newSS = SoundString.fromXML(SoundString.toXML(ss), l.getPhono());
+			log.info(ss.toString() + " -> " + newSS.toString());
+			assertEquals(ss, newSS);
+			
+			Syllable syll = new Syllable(new SoundString("h", l.getPhono()), new SoundString("i", l.getPhono()), null, l.getPhono());
+			Syllable newSyll = Syllable.fromXML(Syllable.toXML(syll), l.getPhono());
+			log.info(syll.toString() + " -> " + newSyll.toString());
+			log.info(syll.getOnset() + " -> " + newSyll.getOnset());
+			log.info(syll.getNucleus() + " -> " + newSyll.getNucleus());
+			log.info(syll.getCoda() + " -> " + newSyll.getCoda());
+			assertEquals(syll, newSyll);
+			
+			SyllableString syllS = new SyllableString(l.getPhono(), "hellotest");
+			SyllableString newSyllS = SyllableString.fromXML(SyllableString.toXML(syllS), l.getPhono());
+			log.info(syllS.toString() + " -> " + newSyllS.toString());
+			assertEquals(syllS, newSyllS);
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+			fail();
+		}
+		log.info("Surface forms successfully verified!");
 	}
 }

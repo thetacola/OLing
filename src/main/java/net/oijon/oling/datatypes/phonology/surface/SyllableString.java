@@ -42,7 +42,7 @@ public class SyllableString {
 	
 	public SyllableString(Phonology p, String str) {
 		ArrayList<Syllable> sylls = new ArrayList<>();
-		SoundString sounds = new SoundString(p, str);
+		SoundString sounds = new SoundString(str, p);
 		
 		// group into clusters of nuclei and non-nuclei
 		ArrayList<SoundString> groupedSounds = new ArrayList<>();
@@ -346,7 +346,7 @@ public class SyllableString {
 			for (int i = 0; i < nl.getLength(); i++) {
 				if (nl.item(i).getNodeType() == Node.ELEMENT_NODE) {
 					Element child = (Element) nl.item(i);
-					if (child.getTagName().equals("sound")) {
+					if (child.getTagName().equals("syllable")) {
 						Syllable s = Syllable.fromXML(child, p);
 						if (child.hasAttribute("index")) {
 							try {

@@ -2,12 +2,25 @@ package net.oijon.oling.datatypes.phonology.surface;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
+
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+
+import net.oijon.oling.datatypes.InvalidXMLException;
 import net.oijon.oling.datatypes.phonology.Phonology;
 import net.oijon.oling.datatypes.phonology.table.Phoneme;
 import net.oijon.oling.datatypes.phonology.table.PhonoSystem;
+import net.oijon.oling.info.Info;
+import net.oijon.olog.Log;
 
 /**
  * Creates a string out of sounds.
@@ -15,6 +28,7 @@ import net.oijon.oling.datatypes.phonology.table.PhonoSystem;
  */
 public class SoundString {
 
+	static Log log = Info.log;
 	private final Sound[] sounds;
 	
 	public SoundString() {
@@ -283,6 +297,86 @@ public class SoundString {
 	public Sound[] toSoundArray() {
 		Sound[] retArr = Arrays.copyOf(this.sounds, this.sounds.length);
 		return retArr;
+	}
+	
+	public static Element toXML(SoundString ss) throws ParserConfigurationException {
+		DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+        Document doc = builder.newDocument();
+        Element root = doc.createElement("soundstring");
+        for (int i = 0; i < ss.sounds.length; i++) {
+        	Element sound = (Element) doc.importNode(Sound.toXML(ss.sounds[i]), true);
+        	sound.setAttribute("index", Integer.toString(i));
+        	root.appendChild(sound);
+        }
+        return root;
+	}
+	
+	public static SoundString fromXML(Element e, Phonology p) throws InvalidXMLException {
+		if (e.getTagName().equals("soundstring")) {
+			SoundString ss = new SoundString();
+			NodeList nl = e.getChildNodes();
+			HashMap<Integer, Sound> soundmap = new HashMap<>();
+			ArrayList<Sound> unindexed = new ArrayList<>(); // if someone edits manually and forgets indexing, it should fall back to the order it's parsed in
+			
+			int largestIndex = 0;
+			for (int i = 0; i < nl.getLength(); i++) {
+				if (nl.item(i).getNodeType() == Node.ELEMENT_NODE) {
+					Element child = (Element) nl.item(i);
+					if (child.getTagName().equals("sound")) {
+						Sound s = Sound.fromXML(child, p);
+						if (child.hasAttribute("index")) {
+							try {
+								int index = Integer.parseInt(child.getAttribute("index"));
+								soundmap.putIfAbsent(index, s);
+								if (index > largestIndex) {
+									largestIndex = index;
+								}
+							} catch (NumberFormatException ex) {
+								log.err("Invalid index provided for sound " + s + " in string! (Given index: " + child.getAttribute("index") + ")");
+								unindexed.add(s);
+							}
+						} else {
+							unindexed.add(s);
+						}
+					}
+				}
+			}
+			
+			if (soundmap.size() <= largestIndex) {
+				// necessitates a gap
+				log.warn("Parsed sound string has indexes higher than the size of the string, attempting repair via closing gaps...");
+				ArrayList<Sound> listedSounds = new ArrayList<>();
+				for (int i = 0; i <= largestIndex; i++) {
+					Sound s = soundmap.get(i);
+					if (s != null) {
+						listedSounds.add(s);
+					}
+				}
+				soundmap.clear();
+				for (int i = 0; i < listedSounds.size(); i++) {
+					soundmap.put(i, listedSounds.get(i));
+				}
+			}
+			
+			int size = soundmap.size() + unindexed.size();
+			int unindexedCounter = 0;
+			for (int i = 0; i < size; i++) {
+				Sound s = soundmap.get(i);
+				if (s != null) {
+					ss = ss.concat(s);
+				} else if (unindexed.size() > unindexedCounter) {
+					// tries to fill in any gaps in the string with unindexed sounds
+					ss = ss.concat(unindexed.get(unindexedCounter));
+					unindexedCounter++;
+				} else {
+					log.err("Unable to find sound for string at index " + i);
+				}
+			}
+			
+			return ss;
+        } else {
+            throw new InvalidXMLException("Node name not expected name! Expected: soundstring; Actual: " + e.getTagName());
+        }
 	}
 	
 	@Override

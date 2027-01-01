@@ -2,8 +2,11 @@ package net.oijon.oling.datatypes.lexicon.morpheme;
 
 import java.util.ArrayList;
 
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 
+import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 import net.oijon.oling.datatypes.InvalidXMLException;
@@ -24,12 +27,12 @@ public class Morpheme {
 	 * this makes it far easier to represent as a tree
 	 */
 	
-	private SyllableString sounds;
-	private String meaning;
-	private MorphemeType mt;
-	private Morpheme left;
-	private Morpheme right;
-	private ArrayList<Rule> comboRuleset = new ArrayList<>();
+	private final SyllableString sounds;
+	private final String meaning;
+	private final MorphemeType mt;
+	private final Morpheme left;
+	private final Morpheme right;
+	//private final ArrayList<Rule> comboRuleset = new ArrayList<>();
 	
 	public Morpheme(SyllableString sounds, String meaning, MorphemeType mt) {
 		this.sounds = sounds;
@@ -87,7 +90,8 @@ public class Morpheme {
 		}	 
 	}
 	
-	public Morpheme(Morpheme left, Morpheme right) {
+	public Morpheme(Morpheme left, Morpheme right, MorphemeType mt) {
+		this.mt = mt;
 		ArrayList<Morpheme> checked = new ArrayList<>();
 		checked.add(this);
 		if (!checkForLoops(left, checked)) {
@@ -122,6 +126,8 @@ public class Morpheme {
 		this.sounds = new SyllableString(p, sounds);
 		this.meaning = meaning;
 		this.mt = mt;
+		this.left = null;
+		this.right = null;
 	}
 	
 	public Morpheme(Phonology p, String sounds, String meaning, MorphemeType mt, Morpheme left, Morpheme right) {
@@ -148,6 +154,8 @@ public class Morpheme {
 		this.sounds = new SyllableString(p, sounds);
 		this.meaning = meaning;
 		this.mt = MorphemeType.FREE;
+		this.left = null;
+		this.right = null;
 	}
 	
 	public Morpheme(Phonology p, String sounds, String meaning, Morpheme left, Morpheme right) {
@@ -212,7 +220,14 @@ public class Morpheme {
 	
 	
 	public static Element toXML(Morpheme m) throws ParserConfigurationException {
-		// TODO Auto-generated method stub
+		DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+        Document doc = builder.newDocument();
+        Element root = doc.createElement("morpheme");
+        //sounds, meaning, type, left+right children
+        
+        
+        
+        
 		return null;
 	}
 

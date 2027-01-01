@@ -5,15 +5,24 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
+
+import org.w3c.dom.Document;
 import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
 
 import clojure.java.api.Clojure;
 import clojure.lang.IFn;
+import net.oijon.oling.datatypes.InvalidXMLException;
 import net.oijon.oling.datatypes.phonology.Phonology;
 import net.oijon.oling.datatypes.phonology.feature.Diacritic;
 import net.oijon.oling.datatypes.phonology.feature.Feature;
 import net.oijon.oling.datatypes.phonology.feature.FeatureLevel;
 import net.oijon.oling.datatypes.phonology.table.Phoneme;
+import net.oijon.oling.datatypes.phonology.table.PhonoCell;
 import net.oijon.oling.datatypes.phonology.table.PhonoSystem;
 import net.oijon.oling.info.Info;
 import net.oijon.olog.Log;
@@ -156,12 +165,25 @@ public class Sound {
 		return new HashMap<String, Feature>(features);
 	}
 	
-	public static Element toXML(Sound s) {
-		return null;
+	public static Element toXML(Sound s) throws ParserConfigurationException {
+		DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+        Document doc = builder.newDocument();
+        Element root = doc.createElement("sound");
+        root.setAttribute("name", s.character);
+        
+		return root;
 	}
 	
-	public static Sound fromXML(Element e, Phonology p) {
-		return null;
+	public static Sound fromXML(Element e, Phonology p) throws InvalidXMLException {
+		if (e.getTagName().equals("sound")) {
+			if (e.hasAttribute("name")) {
+				return new Sound(e.getAttribute("name"), p);
+			} else {
+				throw new InvalidXMLException("Sound missing string representation to parse!");
+			}
+        } else {
+            throw new InvalidXMLException("Node name not expected name! Expected: sound; Actual: " + e.getTagName());
+        }
 	}
 	
 	@Override

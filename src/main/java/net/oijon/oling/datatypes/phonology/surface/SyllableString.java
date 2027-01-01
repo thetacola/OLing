@@ -42,7 +42,7 @@ public class SyllableString {
 	
 	public SyllableString(Phonology p, String str) {
 		ArrayList<Syllable> sylls = new ArrayList<>();
-		SoundString sounds = new SoundString(str, p);
+		SoundString sounds = new SoundString(p, str);
 		
 		// group into clusters of nuclei and non-nuclei
 		ArrayList<SoundString> groupedSounds = new ArrayList<>();
@@ -159,6 +159,26 @@ public class SyllableString {
 		sylls = Arrays.copyOf(s.sylls, s.sylls.length);
 	}
 	
+	public SyllableString(Phonology p, SyllableString sylls) {
+		this.sylls = new Syllable[sylls.length()];
+		for (int i = 0; i < sylls.length(); i++) {
+			Syllable s = sylls.syllableAt(i);
+			if (s.getOnset() != null) {
+				SoundString ss = new SoundString(p, s.getOnset().toString());
+				s = s.setOnset(ss);
+			}
+			if (s.getNucleus() != null) {
+				SoundString ss = new SoundString(p, s.getNucleus().toString());
+				s = s.setNucleus(ss);
+			}
+			if (s.getCoda() != null) {
+				SoundString ss = new SoundString(p, s.getCoda().toString());
+				s = s.setCoda(ss);
+			}
+			this.sylls[i] = s;
+		}
+	}
+
 	public Syllable syllableAt(int i) {
 		return sylls[i];
 	}

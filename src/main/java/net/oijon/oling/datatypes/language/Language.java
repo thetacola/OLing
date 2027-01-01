@@ -291,6 +291,16 @@ public class Language {
             Phonology p = new Phonology();
             Orthography o = new Orthography();
             Lexicon l = new Lexicon();
+            // the phonology needs to be found first for other parts to function
+            for (int i = 0; i < nl.getLength(); i++) {
+            	if (nl.item(i).getNodeType() == Node.ELEMENT_NODE) {
+            		Element element = (Element) nl.item(i);
+            		if (element.getTagName().equals("phonology")) {
+            			p = Phonology.fromXML(element);
+            			break;
+            		}
+            	}
+            }
             
             for (int i = 0; i < nl.getLength(); i++) {
                 if (nl.item(i).getNodeType() == Node.ELEMENT_NODE) {
@@ -305,14 +315,11 @@ public class Language {
                             }
                             name = lp.getProperty(LanguageProperty.NAME);
                             break;
-                        case "phonology":
-                            p = Phonology.fromXML(element);
-                            break;
                         case "orthography":
                             o = Orthography.fromXML(element);
                             break;
                         case "lexicon":
-                            l = Lexicon.fromXML(element);
+                            l = Lexicon.fromXML(element, p);
                             break;
                         default:
 

@@ -473,12 +473,12 @@ public class UnitTests {
 			log.info(s.toString() + " -> " + newS.toString());
 			assertEquals(s, newS);
 			
-			SoundString ss = new SoundString("hi", l.getPhono());
+			SoundString ss = new SoundString(l.getPhono(), "hi");
 			SoundString newSS = SoundString.fromXML(SoundString.toXML(ss), l.getPhono());
 			log.info(ss.toString() + " -> " + newSS.toString());
 			assertEquals(ss, newSS);
 			
-			Syllable syll = new Syllable(new SoundString("h", l.getPhono()), new SoundString("i", l.getPhono()), null, l.getPhono());
+			Syllable syll = new Syllable(new SoundString(l.getPhono(), "h"), new SoundString(l.getPhono(), "i"), null, l.getPhono());
 			Syllable newSyll = Syllable.fromXML(Syllable.toXML(syll), l.getPhono());
 			log.info(syll.toString() + " -> " + newSyll.toString());
 			log.info(syll.getOnset() + " -> " + newSyll.getOnset());

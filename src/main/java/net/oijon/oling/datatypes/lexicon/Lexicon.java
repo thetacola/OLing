@@ -3,6 +3,7 @@ package net.oijon.oling.datatypes.lexicon;
 import java.util.ArrayList;
 
 import net.oijon.oling.datatypes.InvalidXMLException;
+import net.oijon.oling.datatypes.phonology.Phonology;
 import net.oijon.olog.Log;
 
 import net.oijon.oling.info.Info;
@@ -70,10 +71,7 @@ public class Lexicon {
 	public void removeWord(Word word) {
 		for (int i = 0; i < wordList.size(); i++) {
 			Word checkWord = wordList.get(i);
-			if (checkWord.getProperties().getProperty(WordProperty.NAME).equals(
-					word.getProperties().getProperty(WordProperty.NAME))
-					& checkWord.getProperties().getProperty(WordProperty.MEANING).equals(
-							word.getProperties().getProperty(WordProperty.MEANING))) {
+			if (checkWord.getMorpheme().equals(word.getMorpheme())) {
 				wordList.remove(i);
 			}
 		}
@@ -130,13 +128,13 @@ public class Lexicon {
         return root;
     }
 
-    public static Lexicon fromXML(Element e) throws InvalidXMLException {
+    public static Lexicon fromXML(Element e, Phonology p) throws InvalidXMLException {
         if (e.getTagName().equals("lexicon")) {
         	Lexicon l = new Lexicon();
             NodeList nl = e.getChildNodes();
             for (int i = 0; i < nl.getLength(); i++) {
                 if (nl.item(i).getNodeName().equals("word") && nl.item(i).getNodeType() == Node.ELEMENT_NODE) {
-                    Word w = Word.fromXML((Element) nl.item(i));
+                    Word w = Word.fromXML((Element) nl.item(i), p);
                     l.wordList.add(w);
                 }
             }

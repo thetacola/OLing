@@ -215,7 +215,7 @@ public class Morpheme {
 		ArrayList<Morpheme> checked = new ArrayList<>();
 		checked.add(this);
 		if (!checkForLoops(right, checked)) {
-			return new Morpheme(this.sounds, this.meaning, this.mt, this.right, right);
+			return new Morpheme(this.sounds, this.meaning, this.mt, this.left, right);
 		} else {
 			return this;
 		}

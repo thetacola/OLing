@@ -179,8 +179,7 @@ public class Word {
         Element name = doc.createElement("name");
         name.appendChild(doc.createTextNode(w.wp.getProperty(WordProperty.NAME)));
 
-        Element morpheme = doc.createElement("morpheme");
-        morpheme.appendChild(doc.importNode(Morpheme.toXML(w.m), true));
+        root.appendChild(doc.importNode(Morpheme.toXML(w.m), true));
 
         Element etymology = doc.createElement("etymology");
         etymology.appendChild(doc.createTextNode(w.wp.getProperty(WordProperty.ETYMOLOGY)));
@@ -200,7 +199,6 @@ public class Word {
         }
 
         root.appendChild(name);
-        root.appendChild(morpheme);
         root.appendChild(etymology);
         root.appendChild(created);
         root.appendChild(classes);

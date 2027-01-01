@@ -241,7 +241,7 @@ public class Language {
 		if (obj instanceof Language) {
 			Language l = (Language) obj;
 			
-			if (l.properties.equals(properties) && l.phono.equals(phono) &
+			if (l.properties.equals(properties) && l.phono.equals(phono) &&
 					l.lexicon.equals(lexicon)) {
 				/*
 				 * Does not check for:
@@ -254,6 +254,8 @@ public class Language {
 		}
 		return false;
 	}
+	
+	// TODO: implement hash code
 
     public static Element toXML(Language l) throws ParserConfigurationException {
     	

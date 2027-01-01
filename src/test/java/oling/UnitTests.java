@@ -44,6 +44,8 @@ import net.oijon.oling.datatypes.language.Language;
 import net.oijon.oling.datatypes.lexicon.Lexicon;
 import net.oijon.oling.datatypes.lexicon.Word;
 import net.oijon.oling.datatypes.lexicon.WordProperties;
+import net.oijon.oling.datatypes.lexicon.morpheme.Morpheme;
+import net.oijon.oling.datatypes.lexicon.morpheme.MorphemeType;
 import net.oijon.oling.datatypes.orthography.Orthography;
 
 public class UnitTests {
@@ -494,5 +496,30 @@ public class UnitTests {
 			fail();
 		}
 		log.info("Surface forms successfully verified!");
+	}
+	
+	@Test
+	void testMorphemes() {
+		log.info("Testing morphemes...");
+		try {
+			File f = Paths.get(UnitTests.class.getClassLoader().getResource("testish.xml").toURI()).toFile();
+			Language l = Language.parse(f);
+			
+			Morpheme cat = new Morpheme(new SyllableString(l.getPhono(), "kʰæt"), "cat", MorphemeType.FREE);
+			Morpheme newCat = Morpheme.fromXML(Morpheme.toXML(cat), l.getPhono());
+			log.info(cat.toString() + " -> " + newCat.toString());
+			assertEquals(cat, newCat);
+			
+			Morpheme plural = new Morpheme(new SyllableString(l.getPhono(), "s"), "PL", MorphemeType.INFLECTIONAL);
+			Morpheme cats = new Morpheme(new SyllableString(l.getPhono(), "kʰæts"), "cat.PL", MorphemeType.FREE, cat, plural);
+			Morpheme newCats = Morpheme.fromXML(Morpheme.toXML(cats), l.getPhono());
+			log.info(cats.toString() + " -> " + newCats.toString());
+			assertEquals(cats, newCats);
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+			fail();
+		}
+		log.info("Morphemes successfully verified!");
 	}
 }

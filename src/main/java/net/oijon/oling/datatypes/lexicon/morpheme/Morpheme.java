@@ -1,6 +1,7 @@
 package net.oijon.oling.datatypes.lexicon.morpheme;
 
 import java.util.ArrayList;
+import java.util.Objects;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -8,6 +9,8 @@ import javax.xml.parsers.ParserConfigurationException;
 
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
 
 import net.oijon.oling.datatypes.InvalidXMLException;
 import net.oijon.oling.datatypes.phonology.Phonology;
@@ -224,16 +227,91 @@ public class Morpheme {
         Document doc = builder.newDocument();
         Element root = doc.createElement("morpheme");
         //sounds, meaning, type, left+right children
+        Element sounds = doc.createElement("sounds");
+        sounds.appendChild(doc.importNode(SyllableString.toXML(m.sounds), true));
+        root.appendChild(sounds);
+        
+        // TODO: have some sort of way to allow for the meaning of a word to be used by the computer
+        Element meaning = doc.createElement("meaning");
+        meaning.setTextContent(m.meaning);
+        root.appendChild(meaning);
+        
+        Element type = doc.createElement("type");
+        type.setTextContent(m.mt.name());
+        root.appendChild(type);
+        
+        if (m.left != null) {
+        	Element left = doc.createElement("left");
+        	left.appendChild(doc.importNode(Morpheme.toXML(m.left), true));
+        	root.appendChild(left);
+        }
+        if (m.right != null) {
+        	Element right = doc.createElement("right");
+        	right.appendChild(doc.importNode(Morpheme.toXML(m.right), true));
+        	root.appendChild(right);
+        }
         
         
-        
-        
-		return null;
+		return root;
 	}
 
 	
-	public Morpheme fromXML(Element e) throws InvalidXMLException {
-		// TODO Auto-generated method stub
+	public static Morpheme fromXML(Element e, Phonology p) throws InvalidXMLException {
+		SyllableString sounds = null;
+		String meaning = "";
+		Morpheme left = null;
+		Morpheme right = null;
+		MorphemeType mt = MorphemeType.NULL;
+		
+		if (e.getTagName().equals("morpheme")) {
+			NodeList nl = e.getChildNodes();
+			for (int i = 0; i < nl.getLength(); i++) {
+				if (nl.item(i).getNodeType() == Node.ELEMENT_NODE) {
+					Element child = (Element) nl.item(i);
+					
+					switch (child.getTagName()) {
+						case "sounds":
+							Element soundsE = extractFirstChild(child.getChildNodes());
+							sounds = SyllableString.fromXML(soundsE, p);
+							break;
+						case "meaning":
+							meaning = child.getTextContent();
+							break;
+						case "left":
+							Element leftE = extractFirstChild(child.getChildNodes());
+							left = Morpheme.fromXML(leftE, p);
+							break;
+						case "right":
+							Element rightE = extractFirstChild(child.getChildNodes());
+							right = Morpheme.fromXML(rightE, p);
+							break;
+						case "type":
+							try {
+								mt = MorphemeType.valueOf(child.getTextContent());
+							} catch (Exception e1) {
+								mt = MorphemeType.NULL;
+							}
+							break;
+						default:
+							break;
+					}
+				}
+			}
+			
+			return new Morpheme(sounds, meaning, mt, left, right);
+		} else {
+			throw new InvalidXMLException("Node name not expected name! Expected: morpheme; Actual: " + e.getTagName());
+		}
+	}
+	
+	private static Element extractFirstChild(NodeList nl) {
+		for (int i = 0; i < nl.getLength(); i++) {
+			Node n = nl.item(i);
+			if (n.getNodeType() == Node.ELEMENT_NODE) {
+				Element e = (Element) n;
+				return e;
+			}
+		}
 		return null;
 	}
 	
@@ -267,7 +345,23 @@ public class Morpheme {
 		if (right != null) {
 			childHash = childHash ^ right.hashCode() * 31;
 		}
-		return sounds.hashCode() ^ meaning.hashCode() ^ childHash;
+		return sounds.hashCode() ^ meaning.hashCode() ^ childHash ^ mt.toString().hashCode();
+	}
+	
+	@Override
+	public boolean equals(Object o) {
+		if (o instanceof Morpheme) {
+			Morpheme m = (Morpheme) o;
+			return Objects.equals(this.sounds, m.sounds) && Objects.equals(this.meaning, m.meaning) &&
+					Objects.equals(this.mt, m.mt) && Objects.equals(this.left, m.left) && Objects.equals(this.right, m.right);
+		}
+		return false;
+	}
+	
+	@Override
+	public String toString() {
+		return "[" + Objects.toString(sounds) + "] '" + meaning + "', " + Objects.toString(mt) + 
+				", (" + Objects.toString(left) + ", " + Objects.toString(right) + ")";
 	}
 	
 }

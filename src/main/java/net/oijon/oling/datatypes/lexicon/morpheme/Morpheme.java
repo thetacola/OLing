@@ -325,15 +325,18 @@ public class Morpheme {
 		if (m == null) {
 			return false;
 		} else if (checked.contains(m)) {
-			return true;
-		} else {
-			checked.add(m);
-			ArrayList<Morpheme> leftList = new ArrayList<>();
-			leftList.addAll(checked);
-			ArrayList<Morpheme> rightList = new ArrayList<>();
-			rightList.addAll(checked);
-			return checkForLoops(m.left, leftList) || checkForLoops(m.right, rightList);
+			for (int i = 0; i < checked.size(); i++) {
+				if (checked.get(i) == m) {
+					return true;
+				}
+			}
 		}
+		checked.add(m);
+		ArrayList<Morpheme> leftList = new ArrayList<>();
+		leftList.addAll(checked);
+		ArrayList<Morpheme> rightList = new ArrayList<>();
+		rightList.addAll(checked);
+		return checkForLoops(m.left, leftList) || checkForLoops(m.right, rightList);
 	}
 	
 	@Override

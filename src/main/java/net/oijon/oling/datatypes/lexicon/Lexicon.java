@@ -99,6 +99,8 @@ public class Lexicon {
 		for (Word w : wordList) {
 			SyllableString ss = w.getMorpheme().getSounds();
 			SyllableString newSS = new SyllableString(p, ss);
+			log.debug(w.getName() + " - " + w.getMorpheme().toString());
+			log.debug(ss + " -> " + newSS);
 			if (!ss.equals(newSS)) {
 				log.warn("Words in lexicon not using correct phonology or using legacy format! Fixing...");
 				for (Word w1 : wordList) {

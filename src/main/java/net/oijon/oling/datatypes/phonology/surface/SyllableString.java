@@ -156,7 +156,11 @@ public class SyllableString {
 	}
 	
 	public SyllableString(SyllableString s) {
-		sylls = Arrays.copyOf(s.sylls, s.sylls.length);
+		if (s != null) {
+			sylls = Arrays.copyOf(s.sylls, s.sylls.length);
+		} else {
+			sylls = new Syllable[0];
+		}
 	}
 	
 	public SyllableString(Phonology p, SyllableString sylls) {

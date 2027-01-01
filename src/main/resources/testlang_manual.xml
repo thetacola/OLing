@@ -1,6 +1,6 @@
 <language>
 	<meta>
-		<version>Manual Input for OLing v3.1.0</version>
+		<version>Manual Input for OLing v3.3.0</version>
 		<name>testlang</name>
 		<id>TESTLANG124022334721972</id>
 		<autonym>testish</autonym>
@@ -1398,6 +1398,127 @@
 			<etymology></etymology>
 			<timeCreated>1757020250451</timeCreated>
 			<lastEdited>1757020250451</lastEdited>
+			<synonyms></synonyms>
+			<homonyms></homonyms>
+			<classes></classes>
+		</word>
+		<word>
+			<name>hello</name>
+			<morpheme>
+				<sounds>
+					<syllablestring>
+						<syllable index="0">
+							<onset>
+								<soundstring>
+									<sound name="h" index="0"></sound>
+								</soundstring>
+							</onset>
+							<nucleus>
+								<soundstring>
+									<sound name="ɛ" index="0"></sound>
+								</soundstring>
+							</nucleus>
+						</syllable>
+						<syllable index="1">
+							<onset>
+								<soundstring>
+									<sound name="l" index="0"></sound>
+								</soundstring>
+							</onset>
+							<nucleus>
+								<soundstring>
+									<sound name="o" index="0"></sound>
+									<sound name="ʊ" index="1"></sound>
+								</soundstring>
+							</nucleus>
+						</syllable>
+					</syllablestring>
+				</sounds>
+				<meaning>hi</meaning>
+				<type>FREE</type>
+			</morpheme>
+			<etymology>Alteration of hallo, from Old High German halâ</etymology>
+			<timeCreated>1798821511884</timeCreated>
+			<lastEdited>1798821511884</lastEdited>
+			<synonyms></synonyms>
+			<homonyms></homonyms>
+			<classes></classes>
+		</word>
+		<word>
+			<name>cats</name>
+			<morpheme>
+				<sounds>
+					<syllablestring>
+						<syllable index="0">
+							<onset>
+								<soundstring>
+									<sound name="k" index="0"></sound>
+								</soundstring>
+							</onset>
+							<nucleus>
+								<soundstring>
+									<sound name="æ" index="0"></sound>
+								</soundstring>
+							</nucleus>
+							<coda>
+								<soundstring>
+									<sound name="t" index="0"></sound>
+									<sound name="s" index="1"></sound>
+								</soundstring>
+							</coda>
+						</syllable>
+					</syllablestring>
+				</sounds>
+				<meaning>cat.PL</meaning>
+				<type>FREE</type>
+				<left>
+					<morpheme>
+						<sounds>
+							<syllablestring>
+								<syllable index="0">
+									<onset>
+										<soundstring>
+											<sound name="k" index="0"></sound>
+										</soundstring>
+									</onset>
+									<nucleus>
+										<soundstring>
+											<sound name="æ" index="0"></sound>
+										</soundstring>
+									</nucleus>
+									<coda>
+										<soundstring>
+											<sound name="t" index="0"></sound>
+										</soundstring>
+									</coda>
+								</syllable>
+							</syllablestring>
+						</sounds>
+						<meaning>cat</meaning>
+						<type>FREE</type>
+					</morpheme>
+				</left>
+				<right>
+					<morpheme>
+						<sounds>
+							<syllablestring>
+								<syllable index="0">
+									<onset>
+										<soundstring>
+											<sound name="s" index="0"></sound>
+										</soundstring>
+									</onset>
+								</syllable>
+							</syllablestring>
+						</sounds>
+						<meaning>PL</meaning>
+						<type>INFLECTIONAL</type>
+					</morpheme>
+				</right>
+			</morpheme>
+			<etymology>cat + s</etymology>
+			<timeCreated>1798821511884</timeCreated>
+			<lastEdited>1798821511884</lastEdited>
 			<synonyms></synonyms>
 			<homonyms></homonyms>
 			<classes></classes>

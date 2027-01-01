@@ -212,15 +212,15 @@ public class Word {
         if (e.getTagName().equals("word")) {
         	Word w = new Word("", "");
             NodeList nl = e.getChildNodes();
+            String pronunciation = "";
+        	String meaning = "";
+        	Morpheme morpheme = null;
             for (int i = 0; i < nl.getLength(); i++) {
                 // Note that this doesn't throw an exception if it can't find any of the elements.
                 // This is intentional, as they should just be null if that's the case.
-            	SyllableString pronunciation = new SyllableString(p, "");
-            	String meaning = "";
-            	Morpheme morpheme = null;
                 switch (nl.item(i).getNodeName()) {
                     case "name":
-                        w.wp.setProperty(WordProperty.NAME, nl.item(i).getTextContent());
+                        w.setName(nl.item(i).getTextContent());
                         break;
                     case "meaning":
                     	// legacy
@@ -228,7 +228,7 @@ public class Word {
                         break;
                     case "pronunciation":
                     	// legacy
-                        pronunciation = new SyllableString(p, nl.item(i).getTextContent());
+                        pronunciation = nl.item(i).getTextContent();
                         break;
                     case "morpheme":
                     	if (nl.item(i).getNodeType() == Node.ELEMENT_NODE) {
@@ -255,13 +255,21 @@ public class Word {
                         break;
                     default:
                         // TODO: add synonyms and homonyms
-                }
-                if (morpheme == null) {
-                	//log.warn("Parsing word " + w.wp.getProperty(WordProperty.NAME) + " from legacy XML format...");
-                	morpheme = new Morpheme(pronunciation, meaning);
-                }
-                w.m = morpheme;
+                }                
             }
+            if (morpheme == null) {
+            	morpheme = new Morpheme(p, pronunciation, meaning);
+            	log.warn("Parsed legacy word \"" + w.getName() + "\"! (Converting to morpheme word)");
+            }
+            
+            if (!pronunciation.equals("")) {
+            	morpheme = new Morpheme(p, pronunciation, morpheme.getMeaning(), morpheme.getType(), morpheme.getLeft(), morpheme.getRight());
+            }
+            if (!meaning.equals("")) {
+            	morpheme = new Morpheme(morpheme.getSounds(), meaning, morpheme.getType(), morpheme.getLeft(), morpheme.getRight());
+            }
+            
+            w.m = morpheme;
             return w;
         } else {
             throw new InvalidXMLException("Node name not expected name! Expected: word; Actual: " + e.getTagName());

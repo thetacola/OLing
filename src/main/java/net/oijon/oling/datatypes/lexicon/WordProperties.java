@@ -2,6 +2,7 @@ package net.oijon.oling.datatypes.lexicon;
 
 import java.time.Instant;
 import java.util.Date;
+import java.util.Objects;
 
 import net.oijon.oling.info.Info;
 import net.oijon.olog.Log;
@@ -9,14 +10,15 @@ import net.oijon.olog.Log;
 /**
  * Metadata for word objects
  * @author alex
- * @deprecated as of 3.2.0, as it is part of the deprecated Word class
+ * @deprecated as of 3.3.0, as this will in the future just be merged into the Word class
  */
 @Deprecated
 public class WordProperties {
 
-	public Log log = Info.log;
+	public static Log log = Info.log;
 	// 0 = name, 1 = meaning, 2 = pronounciation, 3 = etymology
-	private String[] strings = {" ", " ", " ", " "};
+	private String name = "";
+	private String etymology = "";
 	// 0 = creation date, 1 = edit date
 	private Date[] dates = {Date.from(Instant.now()), Date.from(Instant.now())};
 	
@@ -32,10 +34,8 @@ public class WordProperties {
 	 * @param wp The properties to copy from
 	 */
 	public WordProperties(WordProperties wp) {
-		strings[0] = wp.getProperty(WordProperty.NAME);
-		strings[1] = wp.getProperty(WordProperty.MEANING);
-		strings[2] = wp.getProperty(WordProperty.PRONOUNCIATION);
-		strings[3] = wp.getProperty(WordProperty.ETYMOLOGY);
+		name = wp.name;
+		etymology = wp.etymology;
 		dates[0] = wp.getCreationDate();
 		dates[1] = wp.getEditDate();
 	}
@@ -47,11 +47,8 @@ public class WordProperties {
 	 */
 	public String getProperty(WordProperty wp) {
 		switch(wp) {
-			case NAME: return strings[0];
-			case MEANING: return strings[1];
-			case PRONOUNCIATION: return strings[2];
-			case PRONUNCIATION: return strings[2];
-			case ETYMOLOGY: return strings[3];
+			case NAME: return name;
+			case ETYMOLOGY: return etymology;
 		}
 		return " ";
 	}
@@ -81,19 +78,10 @@ public class WordProperties {
 	public void setProperty(WordProperty wp, String value) {
 		switch(wp) {
 			case NAME:
-                strings[0] = value;
+                name = value;
 			    break;
-			case MEANING:
-                strings[1] = value;
-			    break;
-			case PRONOUNCIATION:
-                strings[2] = value;
-			    break;
-			case PRONUNCIATION:
-				strings[2] = value;
-				break;
 			case ETYMOLOGY:
-                strings[3] = value;
+                etymology = value;
 			    break;
 		}
 	}
@@ -118,17 +106,7 @@ public class WordProperties {
 		// does not check edited date, as that can still be different
 		if (o instanceof WordProperties) {
 			WordProperties wp = (WordProperties) o;
-			for (int i = 0; i < strings.length; i++) {
-				if (!strings[i].equals(wp.strings[i])) {
-					return false;
-				}
-			}
-			for (int i = 0; i < dates.length; i++) {
-				if (!dates[i].equals(wp.dates[i])) {
-					return false;
-				}
-			}
-			return true;
+			return Objects.equals(name, wp.name) && Objects.equals(etymology, wp.etymology) && Objects.deepEquals(dates, wp.dates);
 		}
 		return false;
 	}

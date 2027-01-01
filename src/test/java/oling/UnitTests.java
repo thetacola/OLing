@@ -10,7 +10,6 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Paths;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -24,6 +23,7 @@ import net.oijon.oling.datatypes.phonology.feature.Feature;
 import net.oijon.oling.datatypes.phonology.feature.FeatureLevel;
 import net.oijon.oling.datatypes.phonology.feature.sonorancy.SonorancyTree;
 import net.oijon.oling.datatypes.phonology.surface.Sound;
+import net.oijon.oling.datatypes.phonology.surface.SoundString;
 import net.oijon.oling.datatypes.phonology.surface.Syllable;
 import net.oijon.oling.datatypes.phonology.surface.SyllableString;
 import net.oijon.oling.datatypes.phonology.table.Phoneme;
@@ -44,6 +44,8 @@ import net.oijon.oling.datatypes.language.Language;
 import net.oijon.oling.datatypes.lexicon.Lexicon;
 import net.oijon.oling.datatypes.lexicon.Word;
 import net.oijon.oling.datatypes.lexicon.WordProperties;
+import net.oijon.oling.datatypes.lexicon.morpheme.Morpheme;
+import net.oijon.oling.datatypes.lexicon.morpheme.MorphemeType;
 import net.oijon.oling.datatypes.orthography.Orthography;
 
 public class UnitTests {
@@ -426,6 +428,7 @@ public class UnitTests {
 			for (Sound s : soundsInferred) {
 				stringsInferred.add(s.toString());
 			}
+			log.debug("Inferred: " + stringsInferred.toString());
 			assertTrue(stringsInferred.contains("n"));
 			assertTrue(stringsInferred.contains("ɱ̚"));
 			assertTrue(stringsInferred.contains("ŋ")); 
@@ -442,6 +445,7 @@ public class UnitTests {
 			for (Sound s : soundsInferred) {
 				stringsInferred.add(s.toString());
 			}
+			log.debug("Inferred: " + stringsInferred.toString());
 			assertTrue(stringsInferred.contains("s"));
 			assertTrue(stringsInferred.contains("ʃ"));
 			assertTrue(!stringsInferred.contains("z")); 
@@ -455,5 +459,67 @@ public class UnitTests {
 		}
 		
 		log.info("Sound inference via features successfully verified!");
+	}
+	
+	@Test
+	void testSurfaceForms() {
+		log.info("Testing surface forms...");
+		try {
+			File f = Paths.get(UnitTests.class.getClassLoader().getResource("testish.xml").toURI()).toFile();
+			Language l = Language.parse(f);
+			
+			Sound s = new Sound("h", l.getPhono());
+			Sound newS = Sound.fromXML(Sound.toXML(s), l.getPhono());
+			log.info(s.toString() + " -> " + newS.toString());
+			assertEquals(s, newS);
+			
+			SoundString ss = new SoundString(l.getPhono(), "hi");
+			SoundString newSS = SoundString.fromXML(SoundString.toXML(ss), l.getPhono());
+			log.info(ss.toString() + " -> " + newSS.toString());
+			assertEquals(ss, newSS);
+			
+			Syllable syll = new Syllable(new SoundString(l.getPhono(), "h"), new SoundString(l.getPhono(), "i"), null, l.getPhono());
+			Syllable newSyll = Syllable.fromXML(Syllable.toXML(syll), l.getPhono());
+			log.info(syll.toString() + " -> " + newSyll.toString());
+			log.info(syll.getOnset() + " -> " + newSyll.getOnset());
+			log.info(syll.getNucleus() + " -> " + newSyll.getNucleus());
+			log.info(syll.getCoda() + " -> " + newSyll.getCoda());
+			assertEquals(syll, newSyll);
+			
+			SyllableString syllS = new SyllableString(l.getPhono(), "hellotest");
+			SyllableString newSyllS = SyllableString.fromXML(SyllableString.toXML(syllS), l.getPhono());
+			log.info(syllS.toString() + " -> " + newSyllS.toString());
+			assertEquals(syllS, newSyllS);
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+			fail();
+		}
+		log.info("Surface forms successfully verified!");
+	}
+	
+	@Test
+	void testMorphemes() {
+		log.info("Testing morphemes...");
+		try {
+			File f = Paths.get(UnitTests.class.getClassLoader().getResource("testish.xml").toURI()).toFile();
+			Language l = Language.parse(f);
+			
+			Morpheme cat = new Morpheme(new SyllableString(l.getPhono(), "kʰæt"), "cat", MorphemeType.FREE);
+			Morpheme newCat = Morpheme.fromXML(Morpheme.toXML(cat), l.getPhono());
+			log.info(cat.toString() + " -> " + newCat.toString());
+			assertEquals(cat, newCat);
+			
+			Morpheme plural = new Morpheme(new SyllableString(l.getPhono(), "s"), "PL", MorphemeType.INFLECTIONAL);
+			Morpheme cats = new Morpheme(new SyllableString(l.getPhono(), "kʰæts"), "cat.PL", MorphemeType.FREE, cat, plural);
+			Morpheme newCats = Morpheme.fromXML(Morpheme.toXML(cats), l.getPhono());
+			log.info(cats.toString() + " -> " + newCats.toString());
+			assertEquals(cats, newCats);
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+			fail();
+		}
+		log.info("Morphemes successfully verified!");
 	}
 }

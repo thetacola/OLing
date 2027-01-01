@@ -1,9 +1,10 @@
 package net.oijon.oling.datatypes.grammar;
 
+
+
 //last edit: 12/15/25 -N3
 
 import net.oijon.oling.datatypes.InvalidXMLException;
-import net.oijon.oling.datatypes.XMLDatatype;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
@@ -19,7 +20,7 @@ import javax.xml.parsers.ParserConfigurationException;
  * @author alex
  *
  */
-public class Gloss implements XMLDatatype {
+public class Gloss {
 
 	private String abbreviation;
 	private String meaning;
@@ -33,15 +34,6 @@ public class Gloss implements XMLDatatype {
 		this.abbreviation = abbreviation;
 		this.meaning = meaning;
 	}
-
-    /**
-     * Creates a Gloss from an XML element
-     * @param e The element to use
-     * @throws InvalidXMLException Thrown when the XML element given is malformed
-     */
-    public Gloss(Element e) throws InvalidXMLException {
-        this.fromXML(e);
-    }
 	
 	/**
 	 * Copy constructor
@@ -84,41 +76,43 @@ public class Gloss implements XMLDatatype {
 		this.meaning = meaning;
 	}
 
-	@Override
-	public Element toXML() throws ParserConfigurationException {
+	public static Element toXML(Gloss g) throws ParserConfigurationException  {
+		
 		DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
 		Document doc = builder.newDocument();
 		Element root = doc.createElement("gloss");
 
 		Element abb = doc.createElement("abb");
-		abb.appendChild(doc.createTextNode(this.abbreviation));
+		abb.appendChild(doc.createTextNode(g.abbreviation));
 		root.appendChild(abb);
 
 		Element meaning = doc.createElement("meaning");
-		meaning.appendChild(doc.createTextNode(this.meaning));
+		meaning.appendChild(doc.createTextNode(g.meaning));
 		root.appendChild(meaning);
 
 		return root;
 	}
 
-	@Override
-	public void fromXML(Element e) throws InvalidXMLException {
+	public static Gloss fromXML(Element e) throws InvalidXMLException {
         if (e.getTagName().equals("gloss")) {
+        	String abb = "";
+        	String meaning = "";
             NodeList nl = e.getChildNodes();
             for (int i = 0; i < nl.getLength(); i++) {
                 // Note that this doesn't throw an exception if it can't find any of the elements.
                 // This is intentional, as they should just be null if that's the case.
                 switch (nl.item(i).getNodeName()) {
                     case "abb":
-                        this.setAbbreviation(nl.item(i).getTextContent());
+                    	abb = nl.item(i).getTextContent();
                         break;
                     case "meaning":
-                        this.setMeaning(nl.item(i).getTextContent());
+                        meaning = nl.item(i).getTextContent();
                         break;
                     default:
 
                 }
             }
+            return new Gloss(abb, meaning);
         } else {
             throw new InvalidXMLException("Node name not expected name! Expected: gloss; Actual: " + e.getTagName());
         }

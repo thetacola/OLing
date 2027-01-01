@@ -1,7 +1,7 @@
 package net.oijon.oling.datatypes.phonology.table;
 
 import net.oijon.oling.datatypes.InvalidXMLException;
-import net.oijon.oling.datatypes.phonology.feature.FeaturalXMLDatatype;
+import net.oijon.oling.datatypes.phonology.feature.FeaturalDatatype;
 import net.oijon.oling.datatypes.phonology.feature.Feature;
 import net.oijon.oling.datatypes.phonology.feature.FeatureLevel;
 
@@ -18,7 +18,7 @@ import java.util.ArrayList;
 /**
  * Creates the equivalent of a cell in the IPA chart
  */
-public class PhonoCell extends FeaturalXMLDatatype {
+public class PhonoCell extends FeaturalDatatype {
 
     //protected ArrayList<Phoneme> phonemes = new ArrayList<>();
     private int index;
@@ -53,15 +53,6 @@ public class PhonoCell extends FeaturalXMLDatatype {
     }
 
     /**
-     * Creates a PhonoCell from an XML element
-     * @param e The XML element to use
-     * @throws InvalidXMLException Thrown when the XML element given is malformed
-     */
-    public PhonoCell(Element e) throws InvalidXMLException {
-        fromXML(e);
-    }
-
-    /**
      * Adds a sound from a string, automatically setting the index to be at the end of the cell
      * @param s The sound to be added
      */
@@ -69,7 +60,7 @@ public class PhonoCell extends FeaturalXMLDatatype {
         if (!s.equals("*") && !s.equals("#")) {
             Phoneme p = new Phoneme(s);
             int index = 0;
-            for (FeaturalXMLDatatype lp : super.lowerObj) {
+            for (FeaturalDatatype lp : super.lowerObj) {
             	if (lp instanceof Phoneme) {
             		Phoneme lpp = (Phoneme) lp;
 	                if (lpp.getIndex() > index) {
@@ -88,7 +79,7 @@ public class PhonoCell extends FeaturalXMLDatatype {
      */
     public void addSound(Phoneme p) {
         for (int i = 0; i < super.lowerObj.size(); i++) {
-        	FeaturalXMLDatatype fxd = super.lowerObj.get(i);
+        	FeaturalDatatype fxd = super.lowerObj.get(i);
         	if (fxd instanceof Phoneme) {
         		Phoneme fxdp = (Phoneme) fxd;
 	            if (p.getIndex() == fxdp.getIndex()) {
@@ -114,7 +105,7 @@ public class PhonoCell extends FeaturalXMLDatatype {
      */
     public ArrayList<Phoneme> getPhonemes() {
     	ArrayList<Phoneme> alp = new ArrayList<Phoneme>();
-    	for (FeaturalXMLDatatype fxd : super.lowerObj) {
+    	for (FeaturalDatatype fxd : super.lowerObj) {
     		if (fxd instanceof Phoneme) {
     			alp.add((Phoneme) fxd);
     		}
@@ -147,7 +138,7 @@ public class PhonoCell extends FeaturalXMLDatatype {
     public int sizeWithoutSpacers() {
         int startSize = size();
         for (int i = 0; i < size(); i++) {
-        	FeaturalXMLDatatype fxd = super.lowerObj.get(i);
+        	FeaturalDatatype fxd = super.lowerObj.get(i);
         	if (fxd instanceof Phoneme) {
         		Phoneme fxdp = (Phoneme) fxd;
 	            String sound = fxdp.getSound();
@@ -175,23 +166,22 @@ public class PhonoCell extends FeaturalXMLDatatype {
 				"features: " + features;
 	}
 
-    @Override
-    public Element toXML() throws ParserConfigurationException {
+    public static Element toXML(PhonoCell pc) throws ParserConfigurationException {
         DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
         Document doc = builder.newDocument();
         Element root = doc.createElement("cell");
-        root.setAttribute("index", index + "");
+        root.setAttribute("index", pc.index + "");
         
-        for (Feature f : features.values()) {
+        for (Feature f : pc.features.values()) {
         	if (f.getValue() && f.getLevel() == FeatureLevel.CELL) {
-        		root.appendChild(doc.importNode(f.toXML(), true));
+        		root.appendChild(doc.importNode(Feature.toXML(f), true));
         	}
         }
         
-        for (FeaturalXMLDatatype fxd : super.lowerObj) {
+        for (FeaturalDatatype fxd : pc.lowerObj) {
         	if (fxd instanceof Phoneme) {
         		Phoneme p = (Phoneme) fxd;
-	            Element pe = (Element) doc.importNode(p.toXML(), true);
+	            Element pe = (Element) doc.importNode(Phoneme.toXML(p), true);
 	            if (!p.getSound().equals("*") && !p.getSound().equals("#")) {
 	                root.appendChild(pe);
 	            }
@@ -201,27 +191,29 @@ public class PhonoCell extends FeaturalXMLDatatype {
         return root;
     }
 
-    @Override
-    public void fromXML(Element e) throws InvalidXMLException {
-    	initFeatures();
+    public static PhonoCell fromXML(Element e) throws InvalidXMLException {
         if (e.getTagName().equals("cell")) {
-            index = Integer.parseInt(e.getAttribute("index"));
+        	PhonoCell pc = new PhonoCell();
+        	pc.initFeatures();
+            pc.index = Integer.parseInt(e.getAttribute("index"));
             NodeList nl = e.getChildNodes();
             for (int i = 0; i < nl.getLength(); i++) {
                 Node n = nl.item(i);
                 if (n.getNodeName().equals("sound") && n.getNodeType() == Node.ELEMENT_NODE) {
-                    Phoneme p = new Phoneme((Element) n);
-                    super.lowerObj.add(p);
+                    Phoneme p = Phoneme.fromXML((Element) n);
+                    pc.lowerObj.add(p);
                 } else if (n.getNodeName().equals("feature") && n.getNodeType() == Node.ELEMENT_NODE) {
-                	Feature f = new Feature((Element) n, level);
-        			this.addFeature(f);
+                	Feature f = Feature.fromXML((Element) n, pc.level);
+        			pc.addFeature(f);
                 }
             }
+            pc.applyFeatures();
+            return pc;
         } else {
             throw new InvalidXMLException("Node name not expected name! Expected: cell; Actual: " + e.getTagName());
         }
         
-        applyFeatures();
+       
     }
 
 	@Override

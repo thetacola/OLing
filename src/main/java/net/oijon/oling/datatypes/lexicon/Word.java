@@ -4,55 +4,50 @@ import java.util.ArrayList;
 import java.util.Date;
 
 import net.oijon.oling.datatypes.InvalidXMLException;
-import net.oijon.oling.datatypes.XMLDatatype;
-import net.oijon.oling.datatypes.phonology.surface.Syllable;
+import net.oijon.oling.datatypes.language.Language;
+import net.oijon.oling.datatypes.lexicon.morpheme.Morpheme;
+import net.oijon.oling.datatypes.phonology.Phonology;
+import net.oijon.oling.datatypes.phonology.surface.SyllableString;
 import net.oijon.oling.datatypes.tags.Multitag;
 import net.oijon.oling.datatypes.tags.Tag;
 import net.oijon.oling.info.Info;
 import net.oijon.olog.Log;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
+import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 
-//last edit: 8/15/26 -N3
+//last edit: 1/1/27 -N3
 
 /**
- * Stores a word, including various properties about the word.
+ * A dictionary entry for a given morpheme. Stores dictionary metadata as well.
  * @author alex
- * @deprecated as of 3.2.0, as it has been superceded by MorphemeWord.
  */
 
-@Deprecated
-public class Word implements XMLDatatype {
+public class Word {
 
 	public static Log log = Info.log;
 	
+	private Morpheme m;
 	private WordProperties wp = new WordProperties();
+	// TODO: move classes to the morpheme level.
 	private ArrayList<String> classes = new ArrayList<String>();
 	
 	/**
 	 * Creates a word
 	 * @param name The word in question
 	 * @param meaning What the word means
+	 * @deprecated as of 3.3.0, as Morpheme should be used instead. This will give broken pronunciations!
 	 */
 	public Word(String name, String meaning) {
 		wp.setProperty(WordProperty.NAME, name);
-		wp.setProperty(WordProperty.MEANING, meaning);
+		m = new Morpheme(new SyllableString(Language.NULL.getPhono(), name), meaning);
 		//TODO: automatically get IPA from name via orthography
 	}
-
-    /**
-     * Creates a word from an XML element.
-     * @param e The XML element to use.
-     * @throws InvalidXMLException Thrown when the XML element given is malformed
-     */
-    public Word(Element e) throws InvalidXMLException {
-        this.fromXML(e);
-    }
 
 	/**
 	 * Copy constructor
@@ -60,6 +55,7 @@ public class Word implements XMLDatatype {
 	 */
 	public Word(Word w) {
 		this.wp = new WordProperties(w.getProperties());
+		this.m = w.m;
 	}
 	
 	/**
@@ -70,8 +66,34 @@ public class Word implements XMLDatatype {
 		return wp;
 	}
 	
+	public Morpheme getMorpheme() {
+		return m;
+	}
+	
+	public void setMorpheme(Morpheme m) {
+		this.m = m;
+	}
+	
+	public String getName() {
+		return wp.getProperty(WordProperty.NAME);
+	}
+	
+	public String getEtymology() {
+		return wp.getProperty(WordProperty.ETYMOLOGY);
+	}
+	
+	public void setName(String name) {
+		wp.setProperty(WordProperty.NAME, name);
+	}
+	
+	public void setEtymology(String etymology) {
+		wp.setProperty(WordProperty.ETYMOLOGY, etymology);
+	}
+	
 	/**
 	 * Parses a word via a multitag.
+	 * WARNING: This will most likely result in garbled pronunciation! Repair by passing the phonology to fixMorpheme() after running.
+	 * 
 	 * If you are using a lexicon, try {@link net.oijon.oling.LegacyParser#parseLexicon()} instead
 	 * @param wordTag The multitag to parse
 	 * @return A word object from the given multitag
@@ -85,10 +107,12 @@ public class Word implements XMLDatatype {
 		Word word = new Word(valueTag.value(), meaningTag.value());
 		// current tag string very useful for debugging this try/catch here :)
 		String currentTag = "";
+		Morpheme morpheme = new Morpheme(null, meaningTag.value());
 		try {
 			currentTag = "pronounciation";
 			Tag pronunciationTag = wordTag.getDirectChild("pronounciation");
-			word.getProperties().setProperty(WordProperty.PRONOUNCIATION, pronunciationTag.value());
+			morpheme = new Morpheme(new SyllableString(Language.NULL.getPhono(), pronunciationTag.value()), meaningTag.value());
+			
 			currentTag = "etymology";
 			Tag etymologyTag = wordTag.getDirectChild("etymology");
 			word.getProperties().setProperty(WordProperty.ETYMOLOGY, etymologyTag.value());
@@ -106,6 +130,8 @@ public class Word implements XMLDatatype {
 					"'. Was this word added manually?");
 			e.printStackTrace();
 		}
+		
+		word.setMorpheme(morpheme);
 		return word;
 	}
 	
@@ -132,58 +158,47 @@ public class Word implements XMLDatatype {
 	
 	@Override
 	public String toString() {
-		String returnString = "===Word Start===\n";
-		returnString += "wordname:" + wp.getProperty(WordProperty.NAME) + "\n" +
-				"meaning:" + wp.getProperty(WordProperty.MEANING) + "\n" +
-				"pronounciation:" + wp.getProperty(WordProperty.PRONUNCIATION) + "\n" +
+		String returnString = "wordname:" + wp.getProperty(WordProperty.NAME) + "\n" +
+				"morpheme:" + m.toString() + "\n" +
 				"etymology:" + wp.getProperty(WordProperty.ETYMOLOGY) + "\n" +
 				"creationDate:" + wp.getCreationDate().getTime() + "\n" +
 				"editDate:" + wp.getEditDate().getTime() + "\n";
 
-		returnString += "===Classes Start===\n";
+		returnString += "classes:\n";
 		for (int i = 0; i < classes.size(); i++) {
-			returnString += ":" + classes.get(i) + "\n";
+			returnString += "   " + classes.get(i) + "\n";
 		}
-		returnString += "===Classes End===\n" +
-				"===Word End===";
 		return returnString;
 	}
 
-    @Override
-    public Element toXML() throws ParserConfigurationException {
+    public static Element toXML(Word w) throws ParserConfigurationException {
         DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
         Document doc = builder.newDocument();
         Element root = doc.createElement("word");
 
         Element name = doc.createElement("name");
-        name.appendChild(doc.createTextNode(wp.getProperty(WordProperty.NAME)));
+        name.appendChild(doc.createTextNode(w.wp.getProperty(WordProperty.NAME)));
 
-        Element meaning = doc.createElement("meaning");
-        meaning.appendChild(doc.createTextNode(wp.getProperty(WordProperty.MEANING)));
-
-        Element pronunciation = doc.createElement("pronunciation");
-        pronunciation.appendChild(doc.createTextNode(wp.getProperty(WordProperty.PRONUNCIATION)));
+        root.appendChild(doc.importNode(Morpheme.toXML(w.m), true));
 
         Element etymology = doc.createElement("etymology");
-        etymology.appendChild(doc.createTextNode(wp.getProperty(WordProperty.ETYMOLOGY)));
+        etymology.appendChild(doc.createTextNode(w.wp.getProperty(WordProperty.ETYMOLOGY)));
 
         Element created = doc.createElement("timeCreated");
-        created.appendChild(doc.createTextNode(wp.getCreationDate().toInstant().toEpochMilli() + ""));
+        created.appendChild(doc.createTextNode(w.wp.getCreationDate().toInstant().toEpochMilli() + ""));
 
         Element edited = doc.createElement("timeEdited");
-        edited.appendChild(doc.createTextNode(wp.getEditDate().toInstant().toEpochMilli() + ""));
+        edited.appendChild(doc.createTextNode(w.wp.getEditDate().toInstant().toEpochMilli() + ""));
         root.appendChild(edited);
 
         Element classes = doc.createElement("classes");
-        for (String s : this.classes) {
+        for (String s : w.classes) {
             Element wordclass = doc.createElement("class");
             wordclass.appendChild(doc.createTextNode(s));
             classes.appendChild(wordclass);
         }
 
         root.appendChild(name);
-        root.appendChild(meaning);
-        root.appendChild(pronunciation);
         root.appendChild(etymology);
         root.appendChild(created);
         root.appendChild(classes);
@@ -191,46 +206,75 @@ public class Word implements XMLDatatype {
         return root;
     }
 
-    @Override
-    public void fromXML(Element e) throws InvalidXMLException {
+    public static Word fromXML(Element e, Phonology p) throws InvalidXMLException {
         if (e.getTagName().equals("word")) {
+        	Word w = new Word("", "");
             NodeList nl = e.getChildNodes();
+            String pronunciation = "";
+        	String meaning = "";
+        	Morpheme morpheme = null;
             for (int i = 0; i < nl.getLength(); i++) {
                 // Note that this doesn't throw an exception if it can't find any of the elements.
                 // This is intentional, as they should just be null if that's the case.
                 switch (nl.item(i).getNodeName()) {
                     case "name":
-                        this.wp.setProperty(WordProperty.NAME, nl.item(i).getTextContent());
+                        w.setName(nl.item(i).getTextContent());
                         break;
                     case "meaning":
-                        this.wp.setProperty(WordProperty.MEANING, nl.item(i).getTextContent());
+                    	// legacy
+                    	meaning = nl.item(i).getTextContent();
                         break;
                     case "pronunciation":
-                        this.wp.setProperty(WordProperty.PRONUNCIATION, nl.item(i).getTextContent());
+                    	// legacy
+                        pronunciation = nl.item(i).getTextContent();
                         break;
+                    case "morpheme":
+                    	if (nl.item(i).getNodeType() == Node.ELEMENT_NODE) {
+                    		Element mE = (Element) nl.item(i);
+                    		morpheme = Morpheme.fromXML(mE, p);
+                    	}
+                    	break;
                     case "etymology":
-                        this.wp.setProperty(WordProperty.ETYMOLOGY, nl.item(i).getTextContent());
+                        w.wp.setProperty(WordProperty.ETYMOLOGY, nl.item(i).getTextContent());
                         break;
                     case "timeCreated":
-                        this.wp.setCreationDate(new Date(Long.parseLong(nl.item(i).getTextContent())));
+                        w.wp.setCreationDate(new Date(Long.parseLong(nl.item(i).getTextContent())));
                         break;
                     case "timeEdited":
-                        this.wp.setEditDate(new Date(Long.parseLong(nl.item(i).getTextContent())));
+                        w.wp.setEditDate(new Date(Long.parseLong(nl.item(i).getTextContent())));
                         break;
                     case "classes":
                         NodeList classList = nl.item(i).getChildNodes();
                         for (int j = 0; j < classList.getLength(); j++) {
                             if (classList.item(j).getNodeName().equals("class")) {
-                                this.classes.add(classList.item(j).getTextContent());
+                                w.classes.add(classList.item(j).getTextContent());
                             }
                         }
                         break;
                     default:
                         // TODO: add synonyms and homonyms
-                }
+                }                
             }
+            if (morpheme == null) {
+            	morpheme = new Morpheme(p, pronunciation, meaning);
+            	log.warn("Parsed legacy word \"" + w.getName() + "\"! (Converting to morpheme word)");
+            }
+            
+            if (!pronunciation.equals("")) {
+            	morpheme = new Morpheme(p, pronunciation, morpheme.getMeaning(), morpheme.getType(), morpheme.getLeft(), morpheme.getRight());
+            }
+            if (!meaning.equals("")) {
+            	morpheme = new Morpheme(morpheme.getSounds(), meaning, morpheme.getType(), morpheme.getLeft(), morpheme.getRight());
+            }
+            
+            w.m = morpheme;
+            return w;
         } else {
             throw new InvalidXMLException("Node name not expected name! Expected: word; Actual: " + e.getTagName());
         }
+    }
+    
+    public void fixMorpheme(Phonology p) {
+    	this.m = new Morpheme(new SyllableString(p, m.getSounds()), m.getMeaning(), m.getType(), m.getLeft(), m.getRight());
     }
 }

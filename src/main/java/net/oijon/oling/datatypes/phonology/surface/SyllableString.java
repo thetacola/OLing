@@ -2,7 +2,18 @@ package net.oijon.oling.datatypes.phonology.surface;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
+
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+
+import net.oijon.oling.datatypes.InvalidXMLException;
 import net.oijon.oling.datatypes.phonology.Phonology;
 import net.oijon.oling.datatypes.phonology.feature.Feature;
 import net.oijon.oling.datatypes.phonology.table.Phoneme;
@@ -145,9 +156,33 @@ public class SyllableString {
 	}
 	
 	public SyllableString(SyllableString s) {
-		sylls = Arrays.copyOf(s.sylls, s.sylls.length);
+		if (s != null) {
+			sylls = Arrays.copyOf(s.sylls, s.sylls.length);
+		} else {
+			sylls = new Syllable[0];
+		}
 	}
 	
+	public SyllableString(Phonology p, SyllableString sylls) {
+		this.sylls = new Syllable[sylls.length()];
+		for (int i = 0; i < sylls.length(); i++) {
+			Syllable s = sylls.syllableAt(i);
+			if (s.getOnset() != null) {
+				SoundString ss = new SoundString(p, s.getOnset().toString());
+				s = s.setOnset(ss);
+			}
+			if (s.getNucleus() != null) {
+				SoundString ss = new SoundString(p, s.getNucleus().toString());
+				s = s.setNucleus(ss);
+			}
+			if (s.getCoda() != null) {
+				SoundString ss = new SoundString(p, s.getCoda().toString());
+				s = s.setCoda(ss);
+			}
+			this.sylls[i] = s;
+		}
+	}
+
 	public Syllable syllableAt(int i) {
 		return sylls[i];
 	}
@@ -310,6 +345,87 @@ public class SyllableString {
 	
 	public Syllable[] toSyllableArray() {
 		return Arrays.copyOf(sylls, this.sylls.length);
+	}
+	
+	public static Element toXML(SyllableString ss) throws ParserConfigurationException {
+		DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+        Document doc = builder.newDocument();
+        Element root = doc.createElement("syllablestring");
+        for (int i = 0; i < ss.sylls.length; i++) {
+        	Element sound = (Element) doc.importNode(Syllable.toXML(ss.sylls[i]), true);
+        	sound.setAttribute("index", Integer.toString(i));
+        	root.appendChild(sound);
+        }
+        return root;
+	}
+	
+	public static SyllableString fromXML(Element e, Phonology p) throws InvalidXMLException {
+		if (e.getTagName().equals("syllablestring")) {
+			SyllableString ss = new SyllableString();
+			NodeList nl = e.getChildNodes();
+			HashMap<Integer, Syllable> syllmap = new HashMap<>();
+			ArrayList<Syllable> unindexed = new ArrayList<>(); // if someone edits manually and forgets indexing, it should fall back to the order it's parsed in
+			
+			int largestIndex = 0;
+			for (int i = 0; i < nl.getLength(); i++) {
+				if (nl.item(i).getNodeType() == Node.ELEMENT_NODE) {
+					Element child = (Element) nl.item(i);
+					if (child.getTagName().equals("syllable")) {
+						Syllable s = Syllable.fromXML(child, p);
+						if (child.hasAttribute("index")) {
+							try {
+								int index = Integer.parseInt(child.getAttribute("index"));
+								syllmap.putIfAbsent(index, s);
+								if (index > largestIndex) {
+									largestIndex = index;
+								}
+							} catch (NumberFormatException ex) {
+								log.err("Invalid index provided for syllable " + s + " in string! (Given index: " + child.getAttribute("index") + ")");
+								unindexed.add(s);
+							}
+						} else {
+							unindexed.add(s);
+						}
+					}
+				}
+			}
+			
+			if (syllmap.size() <= largestIndex && syllmap.size() != 0) {
+				// necessitates a gap
+				log.warn("Parsed syllable string has indexes higher than the size of the string, attempting repair via closing gaps...");
+				log.debug(syllmap.size() + " <= " + largestIndex);
+				ArrayList<Syllable> listedSylls = new ArrayList<>();
+				for (int i = 0; i <= largestIndex; i++) {
+					Syllable s = syllmap.get(i);
+					if (s != null) {
+						listedSylls.add(s);
+					}
+				}
+				syllmap.clear();
+				for (int i = 0; i < listedSylls.size(); i++) {
+					syllmap.put(i, listedSylls.get(i));
+				}
+			}
+			
+			int size = syllmap.size() + unindexed.size();
+			int unindexedCounter = 0;
+			for (int i = 0; i < size; i++) {
+				Syllable s = syllmap.get(i);
+				if (s != null) {
+					ss = ss.concat(s);
+				} else if (unindexed.size() > unindexedCounter) {
+					// tries to fill in any gaps in the string with unindexed sylls
+					ss = ss.concat(unindexed.get(unindexedCounter));
+					unindexedCounter++;
+				} else {
+					log.err("Unable to find sound for string at index " + i);
+				}
+			}
+			
+			return ss;
+        } else {
+            throw new InvalidXMLException("Node name not expected name! Expected: soundstring; Actual: " + e.getTagName());
+        }
 	}
 	
 	@Override

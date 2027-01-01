@@ -3,14 +3,11 @@ package net.oijon.oling.datatypes.lexicon;
 /**
  * Used as keys for word metadata
  * @author alex
- * @deprecated as of v3.2.0, as it is part of the deprecated Word class
+ * @deprecated as of 3.3.0, as this will in the future just use the Word class
  */
+
 @Deprecated
 public enum WordProperty {
 	NAME,
-	MEANING,
-	@Deprecated
-	PRONOUNCIATION,
-	PRONUNCIATION,
 	ETYMOLOGY;
 }

@@ -10,7 +10,6 @@ import java.util.Date;
 import java.util.Scanner;
 
 import net.oijon.oling.datatypes.InvalidXMLException;
-import net.oijon.oling.datatypes.XMLDatatype;
 import net.oijon.olog.Log;
 
 import net.oijon.oling.info.Info;
@@ -44,7 +43,7 @@ import javax.xml.transform.stream.StreamResult;
  *
  */
 
-public class Language implements XMLDatatype {
+public class Language {
 
 	public static Log log = Info.log;
 	public static final Language NULL = new Language("null");
@@ -106,7 +105,7 @@ public class Language implements XMLDatatype {
         reader.close();
         Document doc = builder.parse(new InputSource(new StringReader(data)));
         Element element = doc.getDocumentElement();
-        return new Language(element);
+        return Language.fromXML(element);
         
 	}
 		
@@ -118,10 +117,6 @@ public class Language implements XMLDatatype {
 		this.properties.setProperty(LanguageProperty.NAME, name);
 		//checkPhonoSys();
 	}
-
-    public Language(Element e) throws InvalidXMLException {
-        fromXML(e);
-    }
 	
 	/**
 	 * Copy constructor
@@ -190,7 +185,7 @@ public class Language implements XMLDatatype {
 	/**
 	 * Writes a language to a file
 	 * @param file The file to write to
-	 * @throws IOException Should never be thrown, however would not compile without it. If thrown, something has gone horribly wrong...
+	 * @throws IOException Thrown when the file for whatever reason cannot be written to
 	 * @throws TransformerException Thrown when there's an issue with the transformer in particular while writing
 	 * @throws ParserConfigurationException Thrown when something goes seriously wrong when turning itself into XML
 	 */
@@ -198,7 +193,7 @@ public class Language implements XMLDatatype {
 		properties.setEdited(Date.from(Instant.now()));
 		properties.setProperty(LanguageProperty.VERSION_EDITED, Info.getVersion());
 
-		Document doc = this.toXML().getOwnerDocument();
+		Document doc = Language.toXML(this).getOwnerDocument();
 		//log.debug(doc.toString());
 
         TransformerFactory transformerFactory = TransformerFactory.newInstance();
@@ -245,7 +240,7 @@ public class Language implements XMLDatatype {
 		if (obj instanceof Language) {
 			Language l = (Language) obj;
 			
-			if (l.properties.equals(properties) && l.phono.equals(phono) &
+			if (l.properties.equals(properties) && l.phono.equals(phono) &&
 					l.lexicon.equals(lexicon)) {
 				/*
 				 * Does not check for:
@@ -258,25 +253,27 @@ public class Language implements XMLDatatype {
 		}
 		return false;
 	}
+	
+	// TODO: implement hash code
 
-    @Override
-    public Element toXML() throws ParserConfigurationException {
+    public static Element toXML(Language l) throws ParserConfigurationException {
+    	
         DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
         Document doc = builder.newDocument();
         Element root = doc.createElement("language");
 
-        Element meta = (Element) doc.importNode(properties.toXML(), true);
+        Element meta = (Element) doc.importNode(LanguageProperties.toXML(l.properties), true);
         root.appendChild(meta);
 
-        Element phonoE = (Element) doc.importNode(phono.toXML(), true);
+        Element phonoE = (Element) doc.importNode(Phonology.toXML(l.phono), true);
         root.appendChild(phonoE);
 
-        Element orthoE = (Element) doc.importNode(ortho.toXML(), true);
+        Element orthoE = (Element) doc.importNode(Orthography.toXML(l.ortho), true);
         root.appendChild(orthoE);
 
         // TODO: add grammar
 
-        Element lexiconE = (Element) doc.importNode(lexicon.toXML(), true);
+        Element lexiconE = (Element) doc.importNode(Lexicon.toXML(l.lexicon), true);
         root.appendChild(lexiconE);
         
         doc.appendChild(root);
@@ -285,37 +282,61 @@ public class Language implements XMLDatatype {
 
     }
 
-    @Override
-    public void fromXML(Element e) throws InvalidXMLException {
+    public static Language fromXML(Element e) throws InvalidXMLException {
         if (e.getTagName().equals("language")) {
             NodeList nl = e.getChildNodes();
+            
+            Language lang;
+            LanguageProperties lp = new LanguageProperties();
+            String name = "";
+            Phonology p = new Phonology();
+            Orthography o = new Orthography();
+            Lexicon l = new Lexicon();
+            // the phonology needs to be found first for other parts to function
+            for (int i = 0; i < nl.getLength(); i++) {
+            	if (nl.item(i).getNodeType() == Node.ELEMENT_NODE) {
+            		Element element = (Element) nl.item(i);
+            		if (element.getTagName().equals("phonology")) {
+            			p = Phonology.fromXML(element);
+            			break;
+            		}
+            	}
+            }
+            
             for (int i = 0; i < nl.getLength(); i++) {
                 if (nl.item(i).getNodeType() == Node.ELEMENT_NODE) {
                     Element element = (Element) nl.item(i);
                     switch (nl.item(i).getNodeName()) {
                         case "meta":
-                            properties = new LanguageProperties(element);
-                            if (!properties.checkID()) {
+                            lp = LanguageProperties.fromXML(element);
+                            if (!lp.checkID()) {
                             	log.warn("This language appears to have a blank or null ID!");
                             	log.warn("Generating new ID, this may break relations with other languages!");
-                            	properties.generateID();
+                            	lp.generateID();
                             }
-                            break;
-                        case "phonology":
-                            phono = new Phonology(element);
-                            checkPhonoSys();
+                            name = lp.getProperty(LanguageProperty.NAME);
                             break;
                         case "orthography":
-                            ortho = new Orthography(element);
+                            o = Orthography.fromXML(element);
                             break;
                         case "lexicon":
-                            lexicon = new Lexicon(element);
+                            l = Lexicon.fromXML(element, p);
                             break;
                         default:
 
                     }
                 }
             }
+            lang = new Language(name);
+            lang.properties = lp;
+            lang.phono = p;
+            lang.ortho = o;
+            lang.lexicon = l;
+            
+            lang.checkPhonoSys();
+            l.fixMorphemes(p);
+            
+            return lang;
         } else {
             throw new InvalidXMLException("Node name not expected name! Expected: language; Actual: " + e.getTagName());
         }

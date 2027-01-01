@@ -3,7 +3,6 @@ package net.oijon.oling.datatypes.orthography;
 import java.util.ArrayList;
 
 import net.oijon.oling.datatypes.InvalidXMLException;
-import net.oijon.oling.datatypes.XMLDatatype;
 import net.oijon.olog.Log;
 
 import net.oijon.oling.datatypes.phonology.Phonology;
@@ -25,7 +24,7 @@ import javax.xml.parsers.ParserConfigurationException;
  * @author alex
  *
  */
-public class Orthography implements XMLDatatype {
+public class Orthography {
 
 	private Phonology ph = new Phonology();
 	private ArrayList<OrthoPair> orthoList = new ArrayList<OrthoPair>();
@@ -48,10 +47,6 @@ public class Orthography implements XMLDatatype {
 	public Orthography(Phonology ph) {
 		this.ph = ph;
 	}
-
-    public Orthography(Element e) throws InvalidXMLException {
-        fromXML(e);
-    }
 
 	/**
 	 * Copy constructor
@@ -163,30 +158,30 @@ public class Orthography implements XMLDatatype {
 		return false;
 	}
 
-    @Override
-    public Element toXML() throws ParserConfigurationException {
+    public static Element toXML(Orthography o) throws ParserConfigurationException {
         DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
         Document doc = builder.newDocument();
         Element root = doc.createElement("orthography");
 
-        for (OrthoPair op : orthoList) {
-            Element pair = (Element) doc.importNode(op.toXML(), true);
+        for (OrthoPair op : o.orthoList) {
+            Element pair = (Element) doc.importNode(OrthoPair.toXML(op), true);
             root.appendChild(pair);
         }
 
         return root;
     }
 
-    @Override
-    public void fromXML(Element e) throws InvalidXMLException {
+    public static Orthography fromXML(Element e) throws InvalidXMLException {
         if (e.getTagName().equals("orthography")) {
+        	Orthography o = new Orthography();
             NodeList nl = e.getChildNodes();
             for (int i = 0; i < nl.getLength(); i++) {
                 if (nl.item(i).getNodeName().equals("pair") && nl.item(i).getNodeType() == Node.ELEMENT_NODE) {
-                    OrthoPair op = new OrthoPair((Element) nl.item(i));
-                    orthoList.add(op);
+                    OrthoPair op = OrthoPair.fromXML((Element) nl.item(i));
+                    o.orthoList.add(op);
                 }
             }
+            return o;
         } else {
             throw new InvalidXMLException("Node name not expected name! Expected: orthography; Actual: " + e.getTagName());
         }

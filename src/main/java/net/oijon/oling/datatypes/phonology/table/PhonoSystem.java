@@ -2,24 +2,18 @@ package net.oijon.oling.datatypes.phonology.table;
 
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.io.StringReader;
-import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Scanner;
-import java.util.function.BiConsumer;
-
 import net.oijon.oling.datatypes.InvalidXMLException;
-import net.oijon.oling.datatypes.language.Language;
 import net.oijon.oling.datatypes.phonology.PhonoAnomaly;
 import net.oijon.oling.datatypes.phonology.feature.Diacritic;
-import net.oijon.oling.datatypes.phonology.feature.FeaturalXMLDatatype;
+import net.oijon.oling.datatypes.phonology.feature.FeaturalDatatype;
 import net.oijon.oling.datatypes.phonology.feature.Feature;
 import net.oijon.oling.datatypes.phonology.feature.FeatureLevel;
 import net.oijon.oling.datatypes.phonology.feature.sonorancy.SonorancyTree;
@@ -46,7 +40,7 @@ import javax.xml.parsers.ParserConfigurationException;
  * @author alex
  *
  */
-public class PhonoSystem extends FeaturalXMLDatatype {
+public class PhonoSystem extends FeaturalDatatype {
 
 	private String name;
 	//private ArrayList<PhonoTable> tables = new ArrayList<PhonoTable>();
@@ -55,7 +49,6 @@ public class PhonoSystem extends FeaturalXMLDatatype {
 	private ArrayList<PhonoAnomaly> anomalies = new ArrayList<PhonoAnomaly>();
 	// FIXME: make a constructor without a feature, so that it can be filled by the parser
 	private SonorancyTree sonorancyTree = new SonorancyTree();
-	private int numDiacritics = -1;
 	static Log log = Info.log;
 	
 	/**
@@ -93,7 +86,7 @@ public class PhonoSystem extends FeaturalXMLDatatype {
 	        reader.close();
 	        Document doc = builder.parse(new InputSource(new StringReader(data)));
 	        Element element = doc.getDocumentElement();
-	        IPA = new PhonoSystem(element);
+	        IPA = PhonoSystem.fromXML(element);
 		} catch (SAXException e) {
 			log.err("SAXException when parsing IPA from program.");
 			e.printStackTrace();
@@ -164,22 +157,13 @@ public class PhonoSystem extends FeaturalXMLDatatype {
 	}
 
 	/**
-	 * Creates a PhonoSystem from an XML element
-	 * @param e The XML element in question
-	 * @throws InvalidXMLException thrown when the tag name is wrong or the element is invalid for whatever reason
-	 */
-	public PhonoSystem(Element e) throws InvalidXMLException {
-		fromXML(e);
-	}
-
-	/**
 	 * Copy constructor
 	 * @param ps The PhonoSystem to be copied
 	 */
 	public PhonoSystem(PhonoSystem ps) {
 		initFeatures();
 		this.name = ps.name;
-		this.lowerObj = new ArrayList<FeaturalXMLDatatype>(ps.lowerObj);
+		this.lowerObj = new ArrayList<FeaturalDatatype>(ps.lowerObj);
 		this.diacritics = new HashMap<String, Diacritic>(ps.diacritics);
 		
 	}
@@ -477,45 +461,44 @@ public class PhonoSystem extends FeaturalXMLDatatype {
 		return false;
 	}
 
-    @Override
-    public Element toXML() throws ParserConfigurationException {
+    public static Element toXML(PhonoSystem ps) throws ParserConfigurationException {
         DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
         Document doc = builder.newDocument();
         Element root = doc.createElement("tables");
-        root.setAttribute("name", name);
+        root.setAttribute("name", ps.name);
 
         Element diacritics = doc.createElement("diacritics");
-        for (Diacritic d : this.diacritics.values()) {
-            diacritics.appendChild(doc.importNode(d.toXML(), true));
+        for (Diacritic d : ps.diacritics.values()) {
+            diacritics.appendChild(doc.importNode(Diacritic.toXML(d), true));
         }
         root.appendChild(diacritics);
-        root.appendChild(doc.importNode(sonorancyTree.toXML(), true));
+        root.appendChild(doc.importNode(SonorancyTree.toXML(ps.sonorancyTree), true));
         
-		for (PhonoList list : lists) {
-			root.appendChild(doc.importNode(list.toXML(), true));
+		for (PhonoList list : ps.lists) {
+			root.appendChild(doc.importNode(PhonoList.toXML(list), true));
 		}
 
-        for (FeaturalXMLDatatype fxd : super.lowerObj) {
+        for (FeaturalDatatype fxd : ps.lowerObj) {
         	if (fxd instanceof PhonoTable) {
         		PhonoTable pt = (PhonoTable) fxd;
-        		root.appendChild(doc.importNode(pt.toXML(), true));
+        		root.appendChild(doc.importNode(PhonoTable.toXML(pt), true));
         	}
         }
 
         Element anomaliesE = doc.createElement("anomalies");
-        for (PhonoAnomaly pa : anomalies) {
-            anomaliesE.appendChild(doc.importNode(pa.toXML(), true));
+        for (PhonoAnomaly pa : ps.anomalies) {
+            anomaliesE.appendChild(doc.importNode(PhonoAnomaly.toXML(pa), true));
         }
         root.appendChild(anomaliesE);
 
         return root;
     }
 
-    @Override
-    public void fromXML(Element e) throws InvalidXMLException {
-    	initFeatures();
+    public static PhonoSystem fromXML(Element e) throws InvalidXMLException {
 	    if (e.getTagName().equals("tables")) {
-		    name = e.getAttribute("name");
+	    	PhonoSystem ps = new PhonoSystem("");
+	    	ps.initFeatures();
+	    	ps.name = e.getAttribute("name");
 		    NodeList nl = e.getChildNodes();
 		    for (int i = 0; i < nl.getLength(); i++) {
 			    Node n = nl.item(i);
@@ -525,10 +508,10 @@ public class PhonoSystem extends FeaturalXMLDatatype {
 					    for (int j = 0; j < diacritics.getLength(); j++) {
 					    	Node dn = diacritics.item(j);
 					    	if (dn.getNodeType() == Node.ELEMENT_NODE) {
-								Diacritic d = new Diacritic((Element) dn);
-								this.diacritics.put(d.getCharacter(), d);
+								Diacritic d = Diacritic.fromXML((Element) dn);
+								ps.diacritics.put(d.getCharacter(), d);
 								for (String s : d.getFeatureKeys()) {
-									this.features.putIfAbsent(s, new Feature(s, false, FeatureLevel.SYSTEM));
+									ps.features.putIfAbsent(s, new Feature(s, false, FeatureLevel.SYSTEM));
 								}
 							}
 					    	
@@ -536,17 +519,17 @@ public class PhonoSystem extends FeaturalXMLDatatype {
                         break;
 				    case "table":
 					    if (n.getNodeType() == Node.ELEMENT_NODE) {
-							super.lowerObj.add(new PhonoTable((Element) n));
+					    	ps.lowerObj.add(PhonoTable.fromXML((Element) n));
 					    }
                         break;
 				    case "list":
 						if (n.getNodeType() == Node.ELEMENT_NODE) {
-							lists.add(new PhonoList((Element) n));
+							ps.lists.add(PhonoList.fromXML((Element) n));
 						}
                         break;
 				    case "sonorancy":
 				    	if (n.getNodeType() == Node.ELEMENT_NODE) {
-				    		sonorancyTree = new SonorancyTree((Element) n);
+				    		ps.sonorancyTree = SonorancyTree.fromXML((Element) n);
 				    	}
 				    	break;
 				    case "anomalies":
@@ -555,7 +538,7 @@ public class PhonoSystem extends FeaturalXMLDatatype {
 							for (int j = 0; j < anomalyNodes.getLength(); j++) {
 								Node a = anomalyNodes.item(j);
 								if (a.getNodeType() == Node.ELEMENT_NODE) {
-									anomalies.add(new PhonoAnomaly((Element) a));
+									ps.anomalies.add(PhonoAnomaly.fromXML((Element) a));
 								}
 							}
 						}
@@ -564,10 +547,11 @@ public class PhonoSystem extends FeaturalXMLDatatype {
 
 			    }
 		    }
+		    ps.applyFeatures();
+		    return ps;
 	    } else {
 		    throw new InvalidXMLException("Node name not expected name! Expected: tables; Actual: " + e.getTagName());
 	    }
-	    applyFeatures();
     }
 	@Override
 	protected void initFeatures() {
@@ -605,7 +589,7 @@ public class PhonoSystem extends FeaturalXMLDatatype {
 		ArrayList<Phoneme> phonemes = this.getAllPhonemes();
 		for (int i = 0; i < phonemes.size(); i++) {
 			Phoneme p = phonemes.get(i);
-			int value = sonorancyTree.getPhonemeValue(p);
+			int value = sonorancyTree.getValue(p);
 			p.setSonorancy(value);
 		}
 	}

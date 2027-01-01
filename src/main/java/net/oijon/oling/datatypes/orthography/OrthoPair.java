@@ -1,7 +1,6 @@
 package net.oijon.oling.datatypes.orthography;
 
 import net.oijon.oling.datatypes.InvalidXMLException;
-import net.oijon.oling.datatypes.XMLDatatype;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
@@ -10,7 +9,7 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 
-public class OrthoPair implements Comparable<OrthoPair>, XMLDatatype {
+public class OrthoPair implements Comparable<OrthoPair> {
 
 	// Last edit: 12/16/25 ~n3
 	
@@ -26,15 +25,6 @@ public class OrthoPair implements Comparable<OrthoPair>, XMLDatatype {
 		this.phonemes = phonemes;
 		this.graphemes = graphemes;
 	}
-
-    /**
-     * Creates a pair of phonemes and graphemes from an XML element
-     * @param e The XML element to be used
-     * @throws InvalidXMLException Thrown when the XML element given is malformed
-     */
-    public OrthoPair(Element e) throws InvalidXMLException {
-        fromXML(e);
-    }
 	
 	/**
 	 * Gets the set of phonemes of this pair
@@ -89,39 +79,39 @@ public class OrthoPair implements Comparable<OrthoPair>, XMLDatatype {
 		return false;
 	}
 
-    @Override
-    public Element toXML() throws ParserConfigurationException {
+    public static Element toXML(OrthoPair op) throws ParserConfigurationException {
         DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
         Document doc = builder.newDocument();
         Element root = doc.createElement("pair");
 
         Element phonemes = doc.createElement("phonemes");
-        phonemes.appendChild(doc.createTextNode(this.phonemes));
+        phonemes.appendChild(doc.createTextNode(op.phonemes));
         root.appendChild(phonemes);
 
         Element graphemes = doc.createElement("graphemes");
-        graphemes.appendChild(doc.createTextNode(this.graphemes));
+        graphemes.appendChild(doc.createTextNode(op.graphemes));
         root.appendChild(graphemes);
 
         return root;
     }
 
-    @Override
-    public void fromXML(Element e) throws InvalidXMLException {
+    public static OrthoPair fromXML(Element e) throws InvalidXMLException {
+    	OrthoPair op = new OrthoPair("", "");
         if (e.getTagName().equals("pair")) {
             NodeList nl = e.getChildNodes();
             for (int i = 0; i < nl.getLength(); i++) {
                 switch (nl.item(i).getNodeName()) {
                     case "phonemes":
-                        this.setPhonemes(nl.item(i).getTextContent());
+                        op.setPhonemes(nl.item(i).getTextContent());
                         break;
                     case "graphemes":
-                        this.setGraphemes(nl.item(i).getTextContent());
+                        op.setGraphemes(nl.item(i).getTextContent());
                         break;
                     default:
 
                 }
             }
+            return op;
         } else {
             throw new InvalidXMLException("Node name not expected name! Expected: pair; Actual: " + e.getTagName());
         }

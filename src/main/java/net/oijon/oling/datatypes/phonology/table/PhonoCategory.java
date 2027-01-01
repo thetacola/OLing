@@ -1,7 +1,7 @@
 package net.oijon.oling.datatypes.phonology.table;
 
 import net.oijon.oling.datatypes.InvalidXMLException;
-import net.oijon.oling.datatypes.phonology.feature.FeaturalXMLDatatype;
+import net.oijon.oling.datatypes.phonology.feature.FeaturalDatatype;
 import net.oijon.oling.datatypes.phonology.feature.Feature;
 import net.oijon.oling.datatypes.phonology.feature.FeatureLevel;
 
@@ -22,7 +22,7 @@ import java.util.ArrayList;
  * @author alex
  *
  */
-public class PhonoCategory extends FeaturalXMLDatatype {
+public class PhonoCategory extends FeaturalDatatype {
 
 	private String name;
     private int index;
@@ -67,15 +67,6 @@ public class PhonoCategory extends FeaturalXMLDatatype {
 	}
 
 	/**
-	 * Creates a phono category from an XML node
-	 * @param e The XML element of the row
-	 * @throws InvalidXMLException when the given XML is invalid
-	 */
-	public PhonoCategory(Element e) throws InvalidXMLException {
-		fromXML(e);
-	}
-
-	/**
 	 * Copy constructor
 	 * @param pc The PhonoCategory to be copied
 	 */
@@ -93,7 +84,7 @@ public class PhonoCategory extends FeaturalXMLDatatype {
 	public ArrayList<PhonoCell> getCells() {
 		ArrayList<PhonoCell> cells = new ArrayList<>();
 		
-		for (FeaturalXMLDatatype fxd : super.lowerObj) {
+		for (FeaturalDatatype fxd : super.lowerObj) {
 			if (fxd instanceof PhonoCell) {
 				PhonoCell c = (PhonoCell) fxd;
 				cells.add(c);
@@ -117,7 +108,7 @@ public class PhonoCategory extends FeaturalXMLDatatype {
 	 * @return cell
 	 */
 	public PhonoCell getCell(int i) {
-		FeaturalXMLDatatype fxd = super.lowerObj.get(i);
+		FeaturalDatatype fxd = super.lowerObj.get(i);
 		if (fxd instanceof PhonoCell) {
 			return (PhonoCell) fxd;
 		} else {
@@ -140,7 +131,7 @@ public class PhonoCategory extends FeaturalXMLDatatype {
 	 */
 	public void addCell(PhonoCell phonoCell) {
         for (int i = 0; i < super.lowerObj.size(); i++) {
-        	FeaturalXMLDatatype fxd = super.lowerObj.get(i);
+        	FeaturalDatatype fxd = super.lowerObj.get(i);
         	if (fxd instanceof PhonoCell) {
         		PhonoCell pc = (PhonoCell) fxd;
 	            if (phonoCell.getIndex() == pc.getIndex()) {
@@ -185,21 +176,20 @@ public class PhonoCategory extends FeaturalXMLDatatype {
 		return false;
 	}
 
-    @Override
-    public Element toXML() throws ParserConfigurationException {
+    public static Element toXML(PhonoCategory pcat) throws ParserConfigurationException {
         DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
         Document doc = builder.newDocument();
         Element root = doc.createElement("row");
-        root.setAttribute("name", name);
-        root.setAttribute("index", index + "");
+        root.setAttribute("name", pcat.name);
+        root.setAttribute("index", pcat.index + "");
         
-        for (Feature f : features.values()) {
+        for (Feature f : pcat.features.values()) {
         	if (f.getValue() && f.getLevel() == FeatureLevel.ROW) {
-        		root.appendChild(doc.importNode(f.toXML(), true));
+        		root.appendChild(doc.importNode(Feature.toXML(f), true));
         	}
         }
         
-        for (FeaturalXMLDatatype fxd : super.lowerObj) {
+        for (FeaturalDatatype fxd : pcat.lowerObj) {
             // Assuming here that there's no row of *all* spacers, because why in the world would you do that
             // Of course, this is not a guarantee, so this may make unneeded rows if that truly is the case.
             // This is such an edge case with such a trivial result that I *really* don't feel like fixing this
@@ -210,7 +200,7 @@ public class PhonoCategory extends FeaturalXMLDatatype {
         	if (fxd instanceof PhonoCell) {
         		PhonoCell pc = (PhonoCell) fxd;
 	            if (pc.sizeWithoutSpacers() != 0 || pc.size() == 0) {
-	                Element pe = (Element) doc.importNode(pc.toXML(), true);
+	                Element pe = (Element) doc.importNode(PhonoCell.toXML(pc), true);
 	                root.appendChild(pe);
 	            }
         	}
@@ -219,28 +209,29 @@ public class PhonoCategory extends FeaturalXMLDatatype {
         return root;
     }
 
-    @Override
-    public void fromXML(Element e) throws InvalidXMLException {
-    	initFeatures();
+    public static PhonoCategory fromXML(Element e) throws InvalidXMLException {
         if (e.getTagName().equals("row")) {
-            index = Integer.parseInt(e.getAttribute("index"));
-            name = e.getAttribute("name");
+        	PhonoCategory pcat = new PhonoCategory("");
+        	pcat.initFeatures();
+            pcat.index = Integer.parseInt(e.getAttribute("index"));
+            pcat.name = e.getAttribute("name");
             NodeList nl = e.getChildNodes();
             for (int i = 0; i < nl.getLength(); i++) {
                 Node n = nl.item(i);
                 if (n.getNodeName().equals("cell") && n.getNodeType() == Node.ELEMENT_NODE) {
-                    PhonoCell pc = new PhonoCell((Element) n);
-                    super.lowerObj.add(pc);
+                    PhonoCell pc = PhonoCell.fromXML((Element) n);
+                    pcat.lowerObj.add(pc);
                 } else if (n.getNodeName().equals("feature") && n.getNodeType() == Node.ELEMENT_NODE) {
-                	Feature f = new Feature((Element) n, level);
-        			this.addFeature(f);
+                	Feature f = Feature.fromXML((Element) n, pcat.level);
+                	pcat.addFeature(f);
                 }
             }
+            pcat.applyFeatures();
+            return pcat;
         } else {
             throw new InvalidXMLException("Node name not expected name! Expected: row; Actual: " + e.getTagName());
         }
         
-        applyFeatures();
     }
     
     @Override

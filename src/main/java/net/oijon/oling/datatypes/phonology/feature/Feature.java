@@ -8,9 +8,8 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 import net.oijon.oling.datatypes.InvalidXMLException;
-import net.oijon.oling.datatypes.XMLDatatype;
 
-public class Feature implements XMLDatatype {
+public class Feature {
 
 	private String name;
 	private boolean value;
@@ -19,12 +18,6 @@ public class Feature implements XMLDatatype {
 	public Feature(String name, boolean value, FeatureLevel level) {
 		this.name = name;
 		this.value = value;
-		this.level = level;
-	}
-	
-	public Feature(Element e, FeatureLevel level) throws InvalidXMLException {
-		fromXML(e);
-		// The level is stored via the position of the parent, we can't get that so the level needs to be defined here
 		this.level = level;
 	}
 	
@@ -78,23 +71,22 @@ public class Feature implements XMLDatatype {
 		return returnString;
 	}
 
-	@Override
-	public Element toXML() throws ParserConfigurationException {
+	public static Element toXML(Feature f) throws ParserConfigurationException {
 		DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
         Document doc = builder.newDocument();
         
         Element featureElement = doc.createElement("feature");
-		featureElement.setTextContent(name);
+		featureElement.setTextContent(f.name);
 		
 		return featureElement;
 	}
 
-	@Override
-	public void fromXML(Element e) throws InvalidXMLException {
+	public static Feature fromXML(Element e, FeatureLevel level) throws InvalidXMLException {
 		if (e.getTagName().equals("feature")) {
 			String textContent = e.getTextContent();
-			this.name = textContent;
-			this.value = true;
+			String name = textContent;
+			boolean value = true;
+			return new Feature(name, value, level);
 		} else {
             throw new InvalidXMLException("Node name not expected name! Expected: feature; Actual: " + e.getTagName());
         }

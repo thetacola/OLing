@@ -10,7 +10,9 @@ import net.oijon.olog.Log;
 /**
  * Metadata for word objects
  * @author alex
+ * @deprecated as of 3.3.0, as this will in the future just be merged into the Word class
  */
+@Deprecated
 public class WordProperties {
 
 	public static Log log = Info.log;

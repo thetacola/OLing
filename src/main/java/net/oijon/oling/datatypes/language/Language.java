@@ -188,7 +188,6 @@ public class Language {
 	 * @throws IOException Should never be thrown, however would not compile without it. If thrown, something has gone horribly wrong...
 	 * @throws TransformerException Thrown when there's an issue with the transformer in particular while writing
 	 * @throws ParserConfigurationException Thrown when something goes seriously wrong when turning itself into XML
-	 * @throws IncorrectXMLClassException Thrown when the class fails a sanity check of being of its own type
 	 */
 	public void toFile(File file) throws IOException, TransformerException, ParserConfigurationException {
 		properties.setEdited(Date.from(Instant.now()));

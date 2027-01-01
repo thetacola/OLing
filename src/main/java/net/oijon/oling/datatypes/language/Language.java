@@ -185,7 +185,7 @@ public class Language {
 	/**
 	 * Writes a language to a file
 	 * @param file The file to write to
-	 * @throws IOException Should never be thrown, however would not compile without it. If thrown, something has gone horribly wrong...
+	 * @throws IOException Thrown when the file for whatever reason cannot be written to
 	 * @throws TransformerException Thrown when there's an issue with the transformer in particular while writing
 	 * @throws ParserConfigurationException Thrown when something goes seriously wrong when turning itself into XML
 	 */

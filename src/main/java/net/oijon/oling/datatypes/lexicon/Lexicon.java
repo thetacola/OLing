@@ -4,6 +4,7 @@ import java.util.ArrayList;
 
 import net.oijon.oling.datatypes.InvalidXMLException;
 import net.oijon.oling.datatypes.phonology.Phonology;
+import net.oijon.oling.datatypes.phonology.surface.SyllableString;
 import net.oijon.olog.Log;
 
 import net.oijon.oling.info.Info;
@@ -92,6 +93,20 @@ public class Lexicon {
 	 */
 	public Word getWord(int i) {
 		return wordList.get(i);
+	}
+	
+	public void fixMorphemes(Phonology p) {
+		for (Word w : wordList) {
+			SyllableString ss = w.getMorpheme().getSounds();
+			SyllableString newSS = new SyllableString(p, ss);
+			if (!ss.equals(newSS)) {
+				log.warn("Words in lexicon not using correct phonology or using legacy format! Fixing...");
+				for (Word w1 : wordList) {
+					w1.fixMorpheme(p);
+				}
+				break;
+			}
+		}
 	}
 	
 	@Override

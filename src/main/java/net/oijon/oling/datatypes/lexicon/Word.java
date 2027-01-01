@@ -74,6 +74,22 @@ public class Word {
 		this.m = m;
 	}
 	
+	public String getName() {
+		return wp.getProperty(WordProperty.NAME);
+	}
+	
+	public String getEtymology() {
+		return wp.getProperty(WordProperty.ETYMOLOGY);
+	}
+	
+	public void setName(String name) {
+		wp.setProperty(WordProperty.NAME, name);
+	}
+	
+	public void setEtymology(String etymology) {
+		wp.setProperty(WordProperty.ETYMOLOGY, etymology);
+	}
+	
 	/**
 	 * Parses a word via a multitag.
 	 * WARNING: This will most likely result in garbled pronunciation! Repair by passing the phonology to fixMorpheme() after running.

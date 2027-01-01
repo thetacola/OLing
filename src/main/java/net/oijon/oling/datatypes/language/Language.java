@@ -333,6 +333,7 @@ public class Language {
             lang.lexicon = l;
             
             lang.checkPhonoSys();
+            l.fixMorphemes(p);
             
             return lang;
         } else {
